@@ -1,0 +1,754 @@
+<title>資訊人力架構</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;500;700;900&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: client-facing IT-staffing architecture — dark hero, statement band (new dept / listed-company grade), dual-track positioning, matching flow, tech coverage, delivery & quality standards, KPI benchmarks, past service experience, international market data. Ink-navy + teal; gold for emphasis. Mirrors the dept site + method page identity. Trilingual zh/en/ja via data-i18n + DICT, shares the ist-lang key with the other pages. */
+:root{
+  --bg:#f4f7fa; --surface:#ffffff; --surface-2:#eaeff5;
+  --fg:#111b27; --muted:#54657a; --faint:#8494a6;
+  --line:#dbe3ec; --line-2:#c5d0dc;
+  --primary:#1f6fb2; --primary-ink:#18568b; --primary-soft:#e4f0f9;
+  --teal:#0e9b8e; --teal-soft:#dbf2ef;
+  --gold:#b0801f; --gold-soft:#f6ecd6;
+  --shadow:0 1px 2px rgba(17,27,39,.05),0 10px 30px rgba(17,27,39,.07);
+  --r:16px; --r-sm:10px;
+  --ink-grad:linear-gradient(150deg,#0b1f33 0%,#0e2a44 45%,#123f5c 100%);
+  --ff-body:"Noto Sans TC",system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;
+  --ff-disp:"Space Grotesk","Noto Sans TC",system-ui,sans-serif;
+  --fs-h1:clamp(1.8rem,1.2rem + 2.6vw,2.7rem);
+  --fs-h2:clamp(1.4rem,1.1rem + 1.4vw,1.95rem);
+  --fs-body:1rem; --fs-sm:.86rem; --fs-xs:.76rem;
+  --maxw:1120px;
+}
+:root[data-lang="ja"]{
+  --ff-body:"Noto Sans JP",system-ui,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  --ff-disp:"Space Grotesk","Noto Sans JP",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b121b; --surface:#151e29; --surface-2:#1a2634;
+  --fg:#e8eef5; --muted:#9aaabd; --faint:#6f8094;
+  --line:#26333f; --line-2:#35434f;
+  --primary:#54a2dd; --primary-ink:#8cc3ea; --primary-soft:#143049;
+  --teal:#2cb6a7; --teal-soft:#0e2f2b;
+  --gold:#d6a949; --gold-soft:#2f2612;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.36);
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0b121b; --surface:#151e29; --surface-2:#1a2634;
+  --fg:#e8eef5; --muted:#9aaabd; --faint:#6f8094;
+  --line:#26333f; --line-2:#35434f;
+  --primary:#54a2dd; --primary-ink:#8cc3ea; --primary-soft:#143049;
+  --teal:#2cb6a7; --teal-soft:#0e2f2b;
+  --gold:#d6a949; --gold-soft:#2f2612;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.36);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--ff-body);font-size:var(--fs-body);line-height:1.68;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:var(--maxw);margin-inline:auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+section{padding-block:clamp(2.6rem,2rem + 2.2vw,4rem)}
+h1,h2,h3{margin:0;text-wrap:balance;font-weight:900;letter-spacing:-.01em;line-height:1.22}
+p{margin:0}
+.eyebrow{font-family:var(--ff-disp);font-size:var(--fs-xs);font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--primary-ink)}
+.lead{color:var(--muted);font-size:clamp(1rem,.96rem + .3vw,1.12rem);line-height:1.72}
+.band{border-top:1px solid var(--line)} .band.alt{background:var(--surface-2)}
+.shead{max-width:64ch;margin-bottom:2rem}
+.shead h2{font-size:var(--fs-h2);margin-top:.5rem}
+.shead p{margin-top:.7rem}
+
+/* hero */
+.hero{background:var(--ink-grad);color:#eaf2f8;position:relative;overflow:hidden;
+  margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px))}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(55% 60% at 88% 0,rgba(44,182,167,.2),transparent 60%);pointer-events:none}
+.hero .wrap{position:relative;z-index:1}
+.hbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:1rem;border-bottom:1px solid rgba(255,255,255,.12);flex-wrap:wrap}
+.hbar .brand{display:flex;align-items:center;gap:.7rem;font-weight:700;color:#fff;letter-spacing:.02em}
+.hbar .brand .ist-logo{height:32px;width:auto;flex:none;display:block}
+.hbar .brand .divider{width:1px;height:26px;background:rgba(255,255,255,.2);flex:none}
+.hbar .brand .dept{font-size:.98rem}
+.hbar-right{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.hbar .tagdoc{font-size:var(--fs-xs);color:rgba(234,242,248,.6);letter-spacing:.08em;text-transform:uppercase;font-family:var(--ff-disp)}
+.backsite{font-size:var(--fs-xs);color:rgba(234,242,248,.78);text-decoration:none;display:inline-flex;align-items:center;gap:.3rem}
+.backsite:hover{color:#fff}
+.langsw{display:inline-flex;border:1px solid rgba(255,255,255,.22);border-radius:999px;overflow:hidden}
+.langsw button{appearance:none;background:transparent;border:0;color:rgba(234,242,248,.7);font-family:var(--ff-body);font-size:var(--fs-xs);padding:.34rem .64rem;cursor:pointer;line-height:1;min-width:2.1rem}
+.langsw button + button{border-left:1px solid rgba(255,255,255,.16)}
+.langsw button:hover{color:#fff}
+.langsw button[aria-pressed="true"]{background:rgba(255,255,255,.92);color:#0e2a44;font-weight:700}
+@media (max-width:460px){.hbar .brand .ist-logo{height:26px}.hbar .brand .dept{font-size:.9rem}}
+.hero-main{padding-block:clamp(2.2rem,1.4rem + 3vw,3.6rem);max-width:62ch}
+.hero .kick{display:inline-flex;align-items:center;gap:.5rem;background:rgba(44,182,167,.16);border:1px solid rgba(44,182,167,.4);color:#8fe6da;border-radius:999px;padding:.32rem .8rem;font-size:var(--fs-xs);font-weight:500}
+.hero h1{font-size:var(--fs-h1);color:#fff;margin:1rem 0 .9rem}
+.hero p{color:rgba(234,242,248,.86);font-size:clamp(1rem,.95rem + .3vw,1.14rem);line-height:1.72}
+
+/* statement */
+.statement{display:grid;grid-template-columns:1.1fr .9fr;gap:1.6rem;align-items:center}
+.statement .lede{font-size:clamp(1.12rem,1rem + .7vw,1.5rem);line-height:1.5;font-weight:500;letter-spacing:-.01em}
+.statement .lede b{color:var(--primary-ink)}
+.scards{display:flex;flex-direction:column;gap:.7rem}
+.scard{display:flex;gap:.8rem;align-items:flex-start;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);padding:.9rem 1rem}
+.scard .ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none;background:var(--gold-soft);color:var(--gold)}
+.scard h4{margin:0 0 .15rem;font-size:.98rem;font-weight:700}
+.scard p{font-size:var(--fs-xs);color:var(--muted);line-height:1.5}
+
+/* generic cards (positioning / coverage / experience) */
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.pc{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:1.3rem;display:flex;flex-direction:column;gap:.4rem;min-width:0}
+.pc .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal);margin-bottom:.2rem}
+.pc .en{font-family:var(--ff-disp);font-size:var(--fs-xs);letter-spacing:.05em;text-transform:uppercase;color:var(--teal);font-weight:600;margin-bottom:.05rem}
+.pc h3{font-size:1.04rem}
+.pc p{font-size:var(--fs-sm);color:var(--muted)}
+.pc .mini{margin-top:.4rem;font-size:var(--fs-xs);color:var(--primary-ink);display:flex;align-items:center;gap:.4rem;font-weight:600}
+
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
+.fstep{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:1.15rem 1.1rem;display:flex;flex-direction:column;gap:.4rem;min-width:0}
+.fstep .no{font-family:var(--ff-disp);font-weight:700;font-size:.82rem;color:#fff;background:var(--primary);width:1.9rem;height:1.9rem;border-radius:50%;display:grid;place-items:center}
+.fstep h3{font-size:1rem;margin-top:.2rem}
+.fstep p{font-size:var(--fs-xs);color:var(--muted);line-height:1.5}
+.flownote{margin-top:.9rem;display:flex;gap:.6rem;align-items:center;font-size:var(--fs-sm);color:var(--muted);background:var(--teal-soft);border:1px dashed var(--line-2);border-radius:var(--r-sm);padding:.7rem 1rem}
+.flownote b{color:var(--fg)} .flownote a{color:var(--primary-ink);font-weight:700}
+
+/* tech chips */
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.3rem}
+.chip{font-size:var(--fs-sm);border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:.4rem .9rem;color:var(--fg)}
+.rolenote{margin-top:1.1rem;font-size:var(--fs-xs);color:var(--faint);line-height:1.6}
+
+/* delivery two-panel */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+.panel{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:1.4rem;min-width:0}
+.panel h3{font-size:1.1rem;margin-bottom:.7rem;display:flex;align-items:center;gap:.5rem}
+.panel ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.5rem}
+.panel li{font-size:var(--fs-sm);color:var(--muted);display:flex;gap:.5rem;line-height:1.5}
+.panel li svg{flex:none;margin-top:.26rem}
+.grade{margin-top:.9rem;display:flex;gap:.4rem;flex-wrap:wrap}
+.gb{font-size:var(--fs-xs);font-weight:700;border-radius:999px;padding:.2rem .6rem}
+.gb.must{background:var(--primary-soft);color:var(--primary-ink)}
+.gb.better{background:var(--teal-soft);color:var(--teal)}
+.gb.plus{background:var(--gold-soft);color:var(--gold)}
+
+/* stat tiles */
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.stat{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:1.2rem 1.3rem;min-width:0}
+.stat .num{font-family:var(--ff-disp);font-weight:700;font-size:clamp(1.7rem,1.3rem + 1.4vw,2.2rem);letter-spacing:-.02em;line-height:1;color:var(--primary-ink)}
+.stat .num.teal{color:var(--teal)} .stat .num.gold{color:var(--gold)}
+.stat .lab{margin-top:.5rem;font-size:var(--fs-sm);font-weight:700}
+.stat .sub{margin-top:.15rem;font-size:var(--fs-xs);color:var(--muted);line-height:1.5}
+
+/* bars */
+.barwrap{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:1.4rem}
+.barwrap h3{font-size:1.04rem;margin-bottom:1rem}
+.pc .names{display:flex;flex-wrap:wrap;gap:.35rem;margin:.55rem 0 .15rem}
+.pc .names span{font-size:var(--fs-xs);line-height:1.5;padding:.18rem .5rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:var(--surface)}
+.barlist{display:flex;flex-direction:column;gap:.7rem}
+.bar .bh{display:flex;justify-content:space-between;gap:1rem;font-size:var(--fs-sm);margin-bottom:.28rem}
+.bar .bh .bv{color:var(--muted);font-variant-numeric:tabular-nums;font-family:var(--ff-disp)}
+.bar .track{height:8px;border-radius:6px;background:var(--surface-2);overflow:hidden}
+.bar .fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--teal),var(--primary))}
+
+/* close */
+.close{background:var(--ink-grad);color:#eaf2f8;border-radius:var(--r);padding:clamp(1.5rem,1rem + 1.6vw,2.2rem);position:relative;overflow:hidden}
+.close::after{content:"";position:absolute;inset:0;background:radial-gradient(50% 60% at 90% 0,rgba(44,182,167,.18),transparent 60%);pointer-events:none}
+.close>*{position:relative;z-index:1}
+.close h2{color:#fff;font-size:var(--fs-h2);margin-bottom:.5rem}
+.close p{color:rgba(234,242,248,.86);font-size:var(--fs-sm);max-width:64ch}
+.close .cta{margin-top:1.1rem;display:inline-flex;align-items:center;gap:.5rem;background:rgba(255,255,255,.95);color:#0e2a44;font-weight:700;font-size:var(--fs-sm);text-decoration:none;border-radius:999px;padding:.6rem 1.1rem}
+
+.foot{border-top:1px solid var(--line);background:var(--surface-2)}
+.foot .wrap{padding-block:1.6rem}
+.foot p{font-size:var(--fs-xs);color:var(--faint);line-height:1.6}
+
+@media (max-width:960px){
+  .statement{grid-template-columns:1fr}
+  .cards3{grid-template-columns:1fr 1fr}.flow{grid-template-columns:1fr 1fr}
+  .two{grid-template-columns:1fr}.statgrid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:560px){
+  .cards3,.flow,.statgrid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hbar">
+      <div class="brand">
+        <svg class="ist-logo" viewBox="40 30 1500 360" role="img" aria-label="IST 智能矽材 Intelligence Silicon Technology"><g transform="translate(200,210) scale(.8)"><g><path d="M-14,-180 L-169.9,-90.0 L-169.9,90.0 L-14,180 Z" fill="#00c8ff"/><path d="M-14,-112 L-118,-52 L-118,2 L-50,41 L-50,92 L-124,135" fill="none" stroke="#011a22" stroke-width="17" stroke-linejoin="miter"/>
+<path d="M-171.88457268119896,-30 L-76,-85" fill="none" stroke="#011a22" stroke-width="14"/>
+<path d="M-12,40 L-42,56" fill="none" stroke="#011a22" stroke-width="14"/></g><path d="M14,-180 V180" stroke="#0093bf" stroke-width="12" stroke-linecap="round"/><path d="M36,-150 H64 L92,-178 H112" fill="none" stroke="#00c8ff" stroke-width="11" stroke-linecap="butt" stroke-linejoin="miter"/><circle cx="126" cy="-178" r="14" fill="none" stroke="#00c8ff" stroke-width="10"/><path d="M36,-96 H150 L178,-68 H200" fill="none" stroke="#0093bf" stroke-width="11" stroke-linecap="butt" stroke-linejoin="miter"/><rect x="200" y="-82" width="28" height="28" fill="#0093bf"/><rect x="209" y="-73" width="10" height="10" fill="#011a22"/><path d="M36,-24 H118" fill="none" stroke="#00c8ff" stroke-width="11" stroke-linecap="butt" stroke-linejoin="miter"/><circle cx="132" cy="-24" r="14" fill="none" stroke="#00c8ff" stroke-width="10"/><path d="M36,32 H86 L114,60 H178" fill="none" stroke="#0093bf" stroke-width="11" stroke-linecap="butt" stroke-linejoin="miter"/><rect x="178" y="46" width="28" height="28" fill="#0093bf"/><rect x="187" y="55" width="10" height="10" fill="#011a22"/><path d="M36,96 H130 L152,118" fill="none" stroke="#00c8ff" stroke-width="11" stroke-linecap="butt" stroke-linejoin="miter"/><circle cx="162" cy="128" r="14" fill="none" stroke="#00c8ff" stroke-width="10"/><path d="M36,150 H64 L92,178 H112" fill="none" stroke="#0093bf" stroke-width="11" stroke-linecap="butt" stroke-linejoin="miter"/><circle cx="126" cy="178" r="14" fill="none" stroke="#0093bf" stroke-width="10"/><g transform="translate(352,0)"><circle r="112" fill="#00c8ff"/><circle r="97" fill="none" stroke="#011a22" stroke-width="6"/><g transform="translate(-8,0)"><circle r="78" fill="none" stroke="#011a22" stroke-width="7"/><ellipse rx="33" ry="78" fill="none" stroke="#011a22" stroke-width="7"/><line x1="0" y1="-78" x2="0" y2="78" stroke="#011a22" stroke-width="7"/><line x1="-78" y1="0" x2="78" y2="0" stroke="#011a22" stroke-width="7"/><path d="M-68,-39 Q0,-28 68,-39 M-68,39 Q0,28 68,39" fill="none" stroke="#011a22" stroke-width="7"/></g><g transform="translate(42,22) scale(.95)"><path d="M34,-22 C24,-34 -6,-36 -10,-20 C-14,-4 34,0 30,20 C26,38 -6,36 -16,22 M10,-44 V-28 M10,30 V46" fill="none" stroke-linecap="round" stroke-width="28" stroke="#00c8ff"/><path d="M34,-22 C24,-34 -6,-36 -10,-20 C-14,-4 34,0 30,20 C26,38 -6,36 -16,22 M10,-44 V-28 M10,30 V46" fill="none" stroke-linecap="round" stroke-width="10" stroke="#011a22"/></g></g></g>
+<text x="636" y="225" style="font-family:Inter;font-size:120px;letter-spacing:4px"><tspan font-weight="800" fill="#00c8ff">IST</tspan><tspan dx="30" font-weight="700" fill="#7fe3ff" style="font-family:'Noto Sans TC';font-size:96px;letter-spacing:10px">智能矽材</tspan></text>
+<text x="640" y="290" style="font-family:Inter;font-weight:400;font-size:33px;letter-spacing:5.6px" fill="#ffffff">INTELLIGENCE SILICON TECHNOLOGY</text></svg>
+        <span class="divider"></span>
+        <span class="dept" data-i18n="brand.dept">智能資訊服務事業體</span>
+      </div>
+      <div class="hbar-right">
+        <a class="backsite" href="itservices.html"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M8 2L3.5 6.5 8 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="nav.site">部門網站</span></a>
+        <span class="tagdoc">IT Staffing Architecture</span>
+        <div class="langsw" role="group" aria-label="Language">
+          <button type="button" data-lang-btn="zh">中</button>
+          <button type="button" data-lang-btn="en">EN</button>
+          <button type="button" data-lang-btn="ja">日</button>
+        </div>
+      </div>
+    </div>
+    <div class="hero-main">
+      <span class="kick" data-i18n="hero.kick">● 資訊人力服務 · 系統化的人力架構</span>
+      <h1 data-i18n="hero.h1">一套以上市公司水準打造的資訊人力架構</h1>
+      <p data-i18n="hero.p">為回應客戶對資訊人力的期望，我們以全新的公司架構重新組建資訊服務事業體——從人才來源、媒合流程、交付規範到治理指標，建立一套可驗收、可追蹤、對標國際實務的人力服務架構。</p>
+    </div>
+  </div>
+</header>
+
+<!-- STATEMENT -->
+<section>
+  <div class="wrap">
+    <div class="shead">
+      <p class="eyebrow" data-i18n="st.eyebrow">為何建立新部門</p>
+      <h2 data-i18n="st.h2">以客戶的期望，重建一支資訊人力團隊</h2>
+    </div>
+    <div class="statement">
+      <p class="lede" data-i18n="st.lede">以服務客戶的期望為起點，我們建立了<b>全新的資訊服務事業體</b>——以<b>全新的公司架構</b>提供資訊人力服務，將服務品質<b>提升至上市公司水準</b>。</p>
+      <div class="scards">
+        <div class="scard">
+          <span class="ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2l5 2.2v3.6C14 11.5 12 14 9 15.5 6 14 4 11.5 4 7.8V4.2L9 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
+          <div><h4 data-i18n="st1.h">全新公司架構</h4><p data-i18n="st1.p">以上市集團的治理與資源為後盾，組織、財務與制度全面到位。</p></div>
+        </div>
+        <div class="scard">
+          <span class="ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="3" y="3" width="12" height="12" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M6 7h6M6 10h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+          <div><h4 data-i18n="st2.h">制度化服務</h4><p data-i18n="st2.p">媒合、駐點、考核到交付皆有流程與紀錄，過程可追蹤、成果可驗收。</p></div>
+        </div>
+        <div class="scard">
+          <span class="ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2v14M3 6l6-4 6 4M4 8v6h10V8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <div><h4 data-i18n="st3.h">上市公司等級品質</h4><p data-i18n="st3.p">以上市公司標準落實治理、財務透明與合規，服務品質一致而可信賴。</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- POSITIONING -->
+<section class="band alt">
+  <div class="wrap">
+    <div class="shead">
+      <p class="eyebrow" data-i18n="po.eyebrow">服務定位</p>
+      <h2 data-i18n="po.h2">核心自聘 × 彈性網絡，雙軌組建人力</h2>
+      <p class="lead" data-i18n="po.lead">我們既掌握關鍵技術，也能快速擴充量能。核心技術人才自行培養、留在體內；一般與專案人力透過業界夥伴網絡彈性調派，兼顧深度與規模。</p>
+    </div>
+    <div class="cards3">
+      <div class="pc">
+        <span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2l2.3 4.7 5.2.8-3.8 3.7.9 5.2L10 14.8 5.4 16.4l.9-5.2L2.5 7.5l5.2-.8L10 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
+        <h3 data-i18n="po1.h">核心技術自聘</h3>
+        <p data-i18n="po1.p">自行招募與培養能規劃、掌握關鍵技術的核心人才，技術能量留存於體內。</p>
+      </div>
+      <div class="pc">
+        <span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="6" cy="6" r="2.4" stroke="currentColor" stroke-width="1.5"/><circle cx="14" cy="6" r="2.4" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="14" r="2.4" stroke="currentColor" stroke-width="1.5"/><path d="M7.5 7.6l1.5 4M12.5 7.6L11 11.6" stroke="currentColor" stroke-width="1.5"/></svg></span>
+        <h3 data-i18n="po2.h">彈性人力網絡</h3>
+        <p data-i18n="po2.p">與業界人力派遣夥伴協作，依專案需求快速擴充量能，交期與規模有彈性。</p>
+      </div>
+      <div class="pc">
+        <span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.6"/><path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+        <h3 data-i18n="po3.h">產業導向媒合</h3>
+        <p data-i18n="po3.p">深耕半導體供應鏈與各類產業，懂實體需求，知道客戶該找哪一類資訊人員。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FLOW -->
+<section>
+  <div class="wrap">
+    <div class="shead">
+      <p class="eyebrow" data-i18n="fl.eyebrow">營運流程</p>
+      <h2 data-i18n="fl.h2">從人才庫到駐點的媒合流程</h2>
+      <p class="lead" data-i18n="fl.lead">每一個人選都走同一套流程：從人才庫、雙重面談、到駐點與定期考核，媒合有依據、替補有備援。</p>
+    </div>
+    <div class="flow">
+      <div class="fstep"><span class="no">01</span><h3 data-i18n="fl1.h">人才庫建置</h3><p data-i18n="fl1.p">建立自有人才資料庫，並串接業界夥伴網絡，持續累積可用人選。</p></div>
+      <div class="fstep"><span class="no">02</span><h3 data-i18n="fl2.h">需求解析</h3><p data-i18n="fl2.p">釐清職缺、技術棧與產業場景，將客戶需求轉為明確的人選條件。</p></div>
+      <div class="fstep"><span class="no">03</span><h3 data-i18n="fl3.h">初篩與面談</h3><p data-i18n="fl3.p">智能方先行履歷初篩、技術與適配面談，完成第一道把關。</p></div>
+      <div class="fstep"><span class="no">04</span><h3 data-i18n="fl4.h">客戶面談與選任</h3><p data-i18n="fl4.p">送交客戶複面，雙方共同決定人選，確保人對、事對。</p></div>
+      <div class="fstep"><span class="no">05</span><h3 data-i18n="fl5.h">駐點與管理</h3><p data-i18n="fl5.p">合約、保密與資安到位後進場駐點，出勤、任務與進度全程回報。</p></div>
+      <div class="fstep"><span class="no">06</span><h3 data-i18n="fl6.h">考核與替補</h3><p data-i18n="fl6.p">定期績效評鑑；不適任即歸建人力庫並安排替代人選，不中斷專案。</p></div>
+    </div>
+    <div class="flownote">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7.3" stroke="var(--muted)" stroke-width="1.5"/><path d="M9 5.5v4M9 12.5h.01" stroke="var(--muted)" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span data-i18n="fl.note"><b>駐點之後的全程管理</b>（到任、考核、關懷、汰換、知識留存）另見 <a href="it-method.html">駐點人員管理方法</a>。</span>
+    </div>
+  </div>
+</section>
+
+<!-- TECH COVERAGE -->
+<section class="band alt">
+  <div class="wrap">
+    <div class="shead">
+      <p class="eyebrow" data-i18n="tc.eyebrow">技術涵蓋</p>
+      <h2 data-i18n="tc.h2">涵蓋主流技術職類</h2>
+      <p class="lead" data-i18n="tc.lead">從前後端、資料到雲端與資安，覆蓋資訊專案所需的主要技術職類；並持續布局成長最快的生成式 AI 人才。</p>
+    </div>
+    <div class="chips">
+      <span class="chip" data-i18n="tc.c1">全端開發</span>
+      <span class="chip" data-i18n="tc.c2">後端 Java／.NET</span>
+      <span class="chip" data-i18n="tc.c3">前端 JS／TypeScript</span>
+      <span class="chip" data-i18n="tc.c4">行動 App</span>
+      <span class="chip" data-i18n="tc.c5">資料工程／SQL</span>
+      <span class="chip" data-i18n="tc.c6">資料科學／ML</span>
+      <span class="chip" data-i18n="tc.c7">DevOps／CI-CD</span>
+      <span class="chip" data-i18n="tc.c8">雲端 AWS／Azure／GCP</span>
+      <span class="chip" data-i18n="tc.c9">資訊安全</span>
+      <span class="chip" data-i18n="tc.c10">生成式 AI</span>
+      <span class="chip" data-i18n="tc.c11">系統整合 SI</span>
+    </div>
+    <p class="rolenote" data-i18n="tc.note">※ 職類分布參考國際調查（Stack Overflow 2024）：全端與後端合計約佔開發者近半（≈47%），為專案最常見的主力職類。</p>
+  </div>
+</section>
+
+<!-- DELIVERY & QUALITY -->
+<section>
+  <div class="wrap">
+    <div class="shead">
+      <p class="eyebrow" data-i18n="ds.eyebrow">交付與品質</p>
+      <h2 data-i18n="ds.h2">文件化交付與品質規範</h2>
+      <p class="lead" data-i18n="ds.lead">專業不只在寫程式，更在把成果留下來。我們以明確的交付文件與品質規範，確保知識可承接、品質可檢驗。</p>
+    </div>
+    <div class="two">
+      <div class="panel">
+        <h3><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 2h7l3 3v13H5z" stroke="var(--primary)" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 2v4h4M7.5 10h5M7.5 13h5" stroke="var(--primary)" stroke-width="1.5" stroke-linecap="round"/></svg><span data-i18n="ds.d.h">交付文件規範</span></h3>
+        <ul>
+          <li><svg width="15" height="15" viewBox="0 0 15 15"><path d="M3 8l2.5 2.5L12 4" fill="none" stroke="var(--primary)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="ds.d1">系統與程式規格書</span></li>
+          <li><svg width="15" height="15" viewBox="0 0 15 15"><path d="M3 8l2.5 2.5L12 4" fill="none" stroke="var(--primary)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="ds.d2">UML 各視圖（使用案例／類別／循序／部署）</span></li>
+          <li><svg width="15" height="15" viewBox="0 0 15 15"><path d="M3 8l2.5 2.5L12 4" fill="none" stroke="var(--primary)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="ds.d3">資料庫 Schema 與資料字典</span></li>
+          <li><svg width="15" height="15" viewBox="0 0 15 15"><path d="M3 8l2.5 2.5L12 4" fill="none" stroke="var(--primary)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="ds.d4">交接文件與 playbook，知識可承接</span></li>
+        </ul>
+        <div class="grade">
+          <span class="gb must" data-i18n="ds.g1">Must 必備</span>
+          <span class="gb better" data-i18n="ds.g2">Better 加分</span>
+          <span class="gb plus" data-i18n="ds.g3">Plus 進階</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h3><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2l6 2.6v4.3C16 13 13.5 16 10 18 6.5 16 4 13 4 8.9V4.6L10 2z" stroke="var(--teal)" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.4 9.8l1.8 1.8 3.4-3.6" stroke="var(--teal)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="ds.q.h">品質與管控</span></h3>
+        <ul>
+          <li><svg width="15" height="15" viewBox="0 0 15 15"><path d="M3 8l2.5 2.5L12 4" fill="none" stroke="var(--teal)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="ds.q1">文件分級（Must／Better／Plus）確保基本一致</span></li>
+          <li><svg width="15" height="15" viewBox="0 0 15 15"><path d="M3 8l2.5 2.5L12 4" fill="none" stroke="var(--teal)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="ds.q2">程式品質審查與版本控管</span></li>
+          <li><svg width="15" height="15" viewBox="0 0 15 15"><path d="M3 8l2.5 2.5L12 4" fill="none" stroke="var(--teal)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="ds.q3">保密（NDA）、資安與權限控管</span></li>
+          <li><svg width="15" height="15" viewBox="0 0 15 15"><path d="M3 8l2.5 2.5L12 4" fill="none" stroke="var(--teal)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="ds.q4">知識留存，人員輪替不中斷服務</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICE CAPACITY -->
+<section class="band">
+  <div class="wrap">
+    <div class="shead">
+      <p class="eyebrow" data-i18n="sc.eyebrow">服務量能</p>
+      <h2 data-i18n="sc.h2">常態 80～100 人的服務量能</h2>
+      <p class="lead" data-i18n="sc.lead">常態以約 50 位經常性資訊工程師（應用軟體發展）與約 30 位特約工程師（依客戶需求協尋的專才，如 FAE 工程師）為核心，整體服務體系約 80～100 人；專案尖峰單月可達百人以上，年度服務量能多能超越 1,000 人月。正是這樣的常態規模，讓我們成立專屬部門、正式營運資訊人力派遣。常態人力約 80% 聚焦 Java／.NET，其餘 20% 依客戶需求彈性協尋。</p>
+    </div>
+    <div class="statgrid">
+      <div class="stat"><div class="num teal">50<span style="font-size:.45em;font-weight:600">±5</span></div><div class="lab" data-i18n="sc1.l">經常性資訊工程師</div><div class="sub" data-i18n="sc1.s">以應用軟體發展為主</div></div>
+      <div class="stat"><div class="num">30<span style="font-size:.45em;font-weight:600">±5</span></div><div class="lab" data-i18n="sc2.l">特約工程師</div><div class="sub" data-i18n="sc2.s">依客戶需求協尋的專才（如 FAE）</div></div>
+      <div class="stat"><div class="num gold">80–100</div><div class="lab" data-i18n="sc3.l">服務體系規模</div><div class="sub" data-i18n="sc3.s">常態核心至整體（人）</div></div>
+      <div class="stat"><div class="num teal">100+</div><div class="lab" data-i18n="sc4.l">峰點單月服務</div><div class="sub" data-i18n="sc4.s">專案尖峰單月服務人數</div></div>
+      <div class="stat"><div class="num gold">1,000+</div><div class="lab" data-i18n="sc5.l">年度服務人月</div><div class="sub" data-i18n="sc5.s">全年累計交付量能</div></div>
+      <div class="stat"><div class="num teal" style="font-size:1.4rem">.NET·Java</div><div class="lab" data-i18n="sc6.l">常態主力技術</div><div class="sub" data-i18n="sc6.s">約 80% 聚焦；其餘依需求協尋</div></div>
+    </div>
+    <p class="rolenote" data-i18n="sc.net" style="margin-top:1rem">※ 遇緊急人力缺口時，將向同業人力派遣夥伴要求人力支援，確保服務體系不中斷。</p>
+    <div class="barwrap" style="margin-top:1.3rem">
+      <h3 data-i18n="sc.bar.h">常態人力技術重心</h3>
+      <div class="barlist">
+        <div class="bar"><div class="bh"><span data-i18n="sc.k1">Java／.NET 常態主力</span><span class="bv">80%</span></div><div class="track"><div class="fill" style="width:100%"></div></div></div>
+        <div class="bar"><div class="bh"><span data-i18n="sc.k2">依客戶需求協尋（約聘）</span><span class="bv">20%</span></div><div class="track"><div class="fill" style="width:25%"></div></div></div>
+      </div>
+      <p class="rolenote" data-i18n="sc.bar.note" style="margin-top:.85rem">※ 常態人力約 80% 聚焦於 Java／.NET 技術線；其餘約 20% 為依客戶指定需求協尋的專案／駐點專才（如 FAE 工程師）。</p>
+    </div>
+    <div class="barwrap" style="margin-top:1.1rem">
+      <h3 data-i18n="ed.bar.h">人才學歷結構（對標產業實務）</h3>
+      <div class="barlist">
+        <div class="bar"><div class="bh"><span data-i18n="ed1">博士</span><span class="bv">3%</span></div><div class="track"><div class="fill" style="width:5%"></div></div></div>
+        <div class="bar"><div class="bh"><span data-i18n="ed2">碩士</span><span class="bv">22%</span></div><div class="track"><div class="fill" style="width:38%"></div></div></div>
+        <div class="bar"><div class="bh"><span data-i18n="ed3">學士（大學）</span><span class="bv">58%</span></div><div class="track"><div class="fill" style="width:100%"></div></div></div>
+        <div class="bar"><div class="bh"><span data-i18n="ed4">專科（技專／工專）</span><span class="bv">17%</span></div><div class="track"><div class="fill" style="width:29%"></div></div></div>
+      </div>
+      <p class="rolenote" data-i18n="ed.note" style="margin-top:.85rem">※ 學歷結構對標經濟部工業局「資料服務產業人才調查」：多數職務以大專／學士即可勝任，資料科學家等高階職務要求碩士以上。本配比為規劃值，實際依職務與專案調整。</p>
+    </div>
+  </div>
+</section>
+
+<!-- KPI BENCHMARKS -->
+<section class="band alt">
+  <div class="wrap">
+    <div class="shead">
+      <p class="eyebrow" data-i18n="kp.eyebrow">治理指標</p>
+      <h2 data-i18n="kp.h2">以指標對標國際實務</h2>
+      <p class="lead" data-i18n="kp.lead">品質不靠感覺，靠指標與固定節奏。以下為對標國際人力派遣實務的基準；具體數值目標依各專案與客戶議定。</p>
+    </div>
+    <div class="statgrid">
+      <div class="stat"><div class="num teal">&lt;15%</div><div class="lab" data-i18n="kp1.l">駐點年流失率</div><div class="sub" data-i18n="kp1.s">國際標竿視為健康水準</div></div>
+      <div class="stat"><div class="num">SLA</div><div class="lab" data-i18n="kp2.l">補位速度</div><div class="sub" data-i18n="kp2.s">需求到人員到位，依約定時限</div></div>
+      <div class="stat"><div class="num gold">QBR</div><div class="lab" data-i18n="kp3.l">季度服務檢討</div><div class="sub" data-i18n="kp3.s">固定節奏檢視並調整方案</div></div>
+      <div class="stat"><div class="num">週節奏</div><div class="lab" data-i18n="kp4.l">履歷與面談</div><div class="sub" data-i18n="kp4.s">穩定的人選供給與面談安排</div></div>
+      <div class="stat"><div class="num teal">雙重</div><div class="lab" data-i18n="kp5.l">面談把關</div><div class="sub" data-i18n="kp5.s">智能初面＋客戶複面，提升試用通過率</div></div>
+      <div class="stat"><div class="num gold">即時</div><div class="lab" data-i18n="kp6.l">異常通報</div><div class="sub" data-i18n="kp6.s">問題即時升級，專責窗口處理</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CROSS-DOMAIN FOUNDATION -->
+<section class="band">
+  <div class="wrap">
+    <div class="shead">
+      <p class="eyebrow" data-i18n="cd.eyebrow">跨領域事業整合</p>
+      <h2 data-i18n="cd.h2">公司的跨領域事業，就是我們做資訊人力的底氣</h2>
+      <p class="lead" data-i18n="cd.lead">智能矽材本身就橫跨企業人力、科專研發與智慧農業、金融科技與支付、國際策略顧問到數位服務。我們在這些領域實際營運、天天面對真實的產業需求——這份跨領域的理解，正是我們精準媒合資訊人力的底氣。</p>
+    </div>
+    <div class="cards3">
+      <div class="pc">
+        <span class="en">Engineering &amp; Staffing</span>
+        <h3 data-i18n="cd1.h">企業人力與技術服務</h3>
+        <p data-i18n="cd1.p">這本就是我們的專業：專業工程人才、委外人力、專案派遣與技術顧問，人力調度經驗深厚。</p>
+      </div>
+      <div class="pc">
+        <span class="en">R&amp;D · Agri-Tech</span>
+        <h3 data-i18n="cd2.h">科專研發與智慧農業</h3>
+        <p data-i18n="cd2.p">承接政府科專、產學合作與智慧農業（含 AI 病蟲害辨識），懂研發與農經領域所需的技術人才。</p>
+      </div>
+      <div class="pc">
+        <span class="en">Fintech &amp; Payment</span>
+        <h3 data-i18n="cd3.h">金融科技與數位支付</h3>
+        <p data-i18n="cd3.p">以 NewPay 經營商家金流、智慧支付與對帳，熟悉金融支付系統的開發與資安需求。</p>
+      </div>
+      <div class="pc">
+        <span class="en">Strategy Consulting</span>
+        <h3 data-i18n="cd4.h">國際技術與策略顧問</h3>
+        <p data-i18n="cd4.p">實際操作跨境供應鏈、技術媒合與專案管理，具備跨國供應與專案管理（PM）的第一手經驗。</p>
+      </div>
+      <div class="pc">
+        <span class="en">Web &amp; Digital</span>
+        <h3 data-i18n="cd5.h">網頁設計與數位服務</h3>
+        <p data-i18n="cd5.p">從企業官網、電商金流串接到品牌視覺的架設與維運，涵蓋前端與數位交付人才。</p>
+      </div>
+      <div class="pc" style="background:var(--teal-soft);border-color:var(--line-2)">
+        <span class="en">The edge</span>
+        <h3 data-i18n="cd6.h">所以，我們不是從零開始</h3>
+        <p data-i18n="cd6.p">別人從人力庫找人，我們從親身營運的產業需求反推——知道每個領域該找什麼樣的資訊人員。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PAST SERVICE EXPERIENCE -->
+<section>
+  <div class="wrap">
+    <div class="shead">
+      <p class="eyebrow" data-i18n="ex.eyebrow">過往服務經驗</p>
+      <h2 data-i18n="ex.h2">服務足跡涵蓋的代表企業</h2>
+      <p class="lead" data-i18n="ex.lead">團隊與合作夥伴網絡歷來的服務足跡，涵蓋半導體、電信、電子品牌到系統整合等領域的指標企業。</p>
+    </div>
+    <div class="cards3">
+      <div class="pc">
+        <span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="4" y="4" width="12" height="12" rx="1" stroke="currentColor" stroke-width="1.5"/><path d="M8 2v2M12 2v2M8 16v2M12 16v2M2 8h2M2 12h2M16 8h2M16 12h2M8 8h4v4H8z" stroke="currentColor" stroke-width="1.4"/></svg></span>
+        <h3 data-i18n="ex1.h">半導體／高科技</h3>
+        <p data-i18n="ex1.p">深耕半導體供應鏈，熟悉高科技製造與研發現場的資訊需求。</p>
+        <div class="names"><span>台積電</span><span>聯發科</span><span>南亞科</span></div>
+        <span class="mini" data-i18n="ex1.m"><svg width="13" height="13" viewBox="0 0 13 13"><path d="M6.5 1l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7L3.3 11l.6-3.6L1.3 4.8l3.6-.5L6.5 1z" fill="currentColor"/></svg>台積電供應鏈夥伴 · 獲 TSMC ESG AWARD</span>
+      </div>
+      <div class="pc">
+        <span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zM2 10h16M10 2c2.5 2 2.5 14 0 16M10 2c-2.5 2-2.5 14 0 16" stroke="currentColor" stroke-width="1.3"/></svg></span>
+        <h3 data-i18n="ex2.h">電信</h3>
+        <p data-i18n="ex2.p">支援電信核心系統、計費與加值服務的開發維運，熟悉高可用與大流量場景。</p>
+        <div class="names"><span>中華電信</span><span>台灣大哥大</span><span>遠傳</span><span>威寶</span></div>
+      </div>
+      <div class="pc">
+        <span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2.5" y="4" width="15" height="10" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M7 17h6M10 14v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+        <h3 data-i18n="ex3.h">電腦品牌與軟體</h3>
+        <p data-i18n="ex3.p">服務國際電腦與行動品牌、資安軟體廠商，涵蓋產品、平台與資安應用開發。</p>
+        <div class="names"><span>Acer</span><span>HTC</span><span>趨勢科技</span></div>
+      </div>
+      <div class="pc">
+        <span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 7l7-4 7 4M4 8v7h12V8M7 11v2M10 11v2M13 11v2M2 16h16" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <h3 data-i18n="ex4.h">電子製造／系統整合</h3>
+        <p data-i18n="ex4.p">熟悉 ODM 與電子製造業的系統場景，具 ERP／MES 等導入型專案整合經驗。</p>
+        <div class="names"><span>Compal（仁寶）</span></div>
+      </div>
+      <div class="pc">
+        <span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="4" y="3" width="12" height="14" rx="1" stroke="currentColor" stroke-width="1.5"/><path d="M7 6h6M7 9h6M7 12h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+        <h3 data-i18n="ex5.h">金融</h3>
+        <p data-i18n="ex5.p">理解金融業對穩定、合規與資安的高度要求，媒合能落地的資訊人力。</p>
+      </div>
+      <div class="pc">
+        <span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v4l3 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <h3 data-i18n="ex6.h">持續累積</h3>
+        <p data-i18n="ex6.p">每一次駐點與專案都回饋到人才庫與管理制度，服務經驗持續複利。</p>
+      </div>
+    </div>
+    <p class="rolenote" data-i18n="ex.note">※ 以上為團隊與合作夥伴網絡歷來服務足跡所涵蓋之代表性企業；各商標與名稱均屬其所屬公司所有。</p>
+  </div>
+</section>
+
+<!-- INTERNATIONAL MARKET DATA -->
+<section class="band alt">
+  <div class="wrap">
+    <div class="shead">
+      <p class="eyebrow" data-i18n="gs.eyebrow">國際市場數據</p>
+      <h2 data-i18n="gs.h2">與世界接軌的資訊人力市場</h2>
+      <p class="lead" data-i18n="gs.lead">我們的架構不是閉門造車，而是對照國際資訊人力市場的規模、趨勢與職類結構而設計。</p>
+    </div>
+    <div class="statgrid" style="margin-bottom:1.2rem">
+      <div class="stat"><div class="num">$123B</div><div class="lab" data-i18n="gs1.l">全球 IT 人力派遣</div><div class="sub" data-i18n="gs1.s">2025 年市場規模，預估 2031 達 $152B</div></div>
+      <div class="stat"><div class="num teal">63%</div><div class="lab" data-i18n="gs2.l">約聘／臨時交付</div><div class="sub" data-i18n="gs2.s">資訊人力以彈性聘用為主流（vs 正職約 37%）</div></div>
+      <div class="stat"><div class="num gold">37%</div><div class="lab" data-i18n="gs3.l">軟體開發職類</div><div class="sub" data-i18n="gs3.s">為最大技能需求；生成式 AI 成長最快</div></div>
+      <div class="stat"><div class="num">~19.6M</div><div class="lab" data-i18n="gs4.l">全球專業開發者</div><div class="sub" data-i18n="gs4.s">亞洲人才池最大且成長最快</div></div>
+      <div class="stat"><div class="num teal">44%</div><div class="lab" data-i18n="gs5.l">北美市場占比</div><div class="sub" data-i18n="gs5.s">最大區域；亞太成長最快（CAGR ~8%）</div></div>
+      <div class="stat"><div class="num gold">$620B</div><div class="lab" data-i18n="gs6.l">全球人力派遣總額</div><div class="sub" data-i18n="gs6.s">2024 年全市場規模（含各類人力）</div></div>
+    </div>
+    <div class="barwrap">
+      <h3 data-i18n="gs.bar.h">開發者職務分布（Stack Overflow 2024）</h3>
+      <div class="barlist">
+        <div class="bar"><div class="bh"><span data-i18n="gs.b1">全端開發</span><span class="bv">30.7%</span></div><div class="track"><div class="fill" style="width:100%"></div></div></div>
+        <div class="bar"><div class="bh"><span data-i18n="gs.b2">後端開發</span><span class="bv">16.7%</span></div><div class="track"><div class="fill" style="width:54%"></div></div></div>
+        <div class="bar"><div class="bh"><span data-i18n="gs.b3">前端開發</span><span class="bv">5.6%</span></div><div class="track"><div class="fill" style="width:18%"></div></div></div>
+        <div class="bar"><div class="bh"><span data-i18n="gs.b4">行動開發</span><span class="bv">3.4%</span></div><div class="track"><div class="fill" style="width:11%"></div></div></div>
+        <div class="bar"><div class="bh"><span data-i18n="gs.b5">資料工程</span><span class="bv">1.9%</span></div><div class="track"><div class="fill" style="width:6.2%"></div></div></div>
+        <div class="bar"><div class="bh"><span data-i18n="gs.b6">DevOps</span><span class="bv">1.7%</span></div><div class="track"><div class="fill" style="width:5.5%"></div></div></div>
+        <div class="bar"><div class="bh"><span data-i18n="gs.b7">雲端基礎建設</span><span class="bv">1.1%</span></div><div class="track"><div class="fill" style="width:3.6%"></div></div></div>
+        <div class="bar"><div class="bh"><span data-i18n="gs.b8">資訊安全</span><span class="bv">0.6%</span></div><div class="track"><div class="fill" style="width:2%"></div></div></div>
+      </div>
+    </div>
+    <p class="rolenote" data-i18n="gs.note">※ 資料年度 2024–2025，來源彙整自 Mordor Intelligence、Staffing Industry Analysts、Stack Overflow Developer Survey 等。市場規模與佔比多為研究機構估計，各家定義不一，屬方向性參考；Stack Overflow 為實際問卷（n≈58,950，單選現職）。</p>
+  </div>
+</section>
+
+<!-- CLOSE -->
+<section>
+  <div class="wrap">
+    <div class="close">
+      <h2 data-i18n="cl.h">以上市公司的標準，交付每一位資訊人力</h2>
+      <p data-i18n="cl.p">全新的部門、全新的公司架構、對標國際的流程與指標——我們要做的，不只是「找得到人」，而是以上市公司水準，穩定地把對的人交到您身邊。</p>
+      <a class="cta" href="it-method.html"><span data-i18n="cl.cta">查看駐點人員管理方法</span><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M3 7.5h8M7.5 4l3.5 3.5L7.5 11" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <p data-i18n="foot">智能矽材股份有限公司 · 智能資訊服務事業體　|　資訊人力架構　|　市場數據為方向性參考，具體服務內容、指標與佐證依各專案與客戶議定。</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  var DICT={
+    "brand.dept":{en:"Information Services",ja:"情報サービス事業体"},
+    "nav.site":{en:"Dept. site",ja:"部門サイト"},
+    "hero.kick":{en:"● IT staffing · a systematic workforce architecture",ja:"● 情報人材サービス · 体系化された人材アーキテクチャ"},
+    "hero.h1":{en:"An IT-staffing architecture built to listed-company standards",ja:"上場企業水準で築いた情報人材アーキテクチャ"},
+    "hero.p":{en:"To meet our clients' expectations for IT talent, we rebuilt our Information Services division on a brand-new corporate structure — from talent sourcing and matching to delivery standards and governance metrics, a service architecture that is acceptance-ready, traceable and benchmarked to international practice.",ja:"情報人材へのお客様の期待に応えるため、私たちは全く新しい企業体制のもとで情報サービス事業体を再構築しました。人材ソーシング・マッチングから納品基準・ガバナンス指標まで、検収可能で追跡でき、国際実務に準拠したサービスアーキテクチャです。"},
+
+    "st.eyebrow":{en:"Why a new division",ja:"なぜ新部門か"},
+    "st.h2":{en:"Rebuilding an IT workforce around client expectations",ja:"お客様の期待を起点に情報人材チームを再構築"},
+    "st.lede":{en:"Starting from what our clients expect, we built a <b>brand-new Information Services division</b> — delivering IT staffing on a <b>brand-new corporate structure</b>, raising service quality to <b>listed-company standards</b>.",ja:"お客様の期待を起点に、私たちは<b>全く新しい情報サービス事業体</b>を設立しました。<b>新しい企業体制</b>のもとで情報人材サービスを提供し、サービス品質を<b>上場企業水準</b>へ引き上げます。"},
+    "st1.h":{en:"A brand-new corporate structure",ja:"全く新しい企業体制"},
+    "st1.p":{en:"Backed by the governance and resources of a listed group — organization, finances and systems fully in place.",ja:"上場グループのガバナンスとリソースを後ろ盾に、組織・財務・制度を完備。"},
+    "st2.h":{en:"Systematized service",ja:"制度化されたサービス"},
+    "st2.p":{en:"Matching, placement, review and delivery all run on process and records — traceable in progress, acceptance-ready in result.",ja:"マッチング・常駐・評価・納品はすべてプロセスと記録に基づき、進捗は追跡でき、成果は検収可能。"},
+    "st3.h":{en:"Listed-company-grade quality",ja:"上場企業水準の品質"},
+    "st3.p":{en:"Governance, financial transparency and compliance to listed-company standards — consistent, trustworthy service.",ja:"上場企業基準でガバナンス・財務透明性・コンプライアンスを徹底し、一貫して信頼できるサービスを提供。"},
+
+    "po.eyebrow":{en:"Positioning",ja:"ポジショニング"},
+    "po.h2":{en:"Core in-house × flexible network — a dual-track workforce",ja:"コア自社採用 × 柔軟なネットワークの二軸編成"},
+    "po.lead":{en:"We both own the key technology and can scale fast. Core technical talent is grown and kept in-house; general and project staff are flexibly sourced through an industry partner network — depth and scale together.",ja:"私たちは基幹技術を自ら掌握しつつ、量を素早く拡張できます。コア技術人材は自社で育成・保持し、一般・プロジェクト人材は業界パートナー網を通じて柔軟に調達。深さと規模を両立します。"},
+    "po1.h":{en:"Core talent in-house",ja:"コア人材を自社採用"},
+    "po1.p":{en:"We recruit and grow core talent who can plan and master key technologies, keeping technical capability in-house.",ja:"基幹技術を企画・掌握できるコア人材を自ら採用・育成し、技術力を社内に保持します。"},
+    "po2.h":{en:"Flexible talent network",ja:"柔軟な人材ネットワーク"},
+    "po2.p":{en:"Working with industry staffing partners, we scale capacity fast to each project — flexible on timeline and size.",ja:"業界の人材派遣パートナーと連携し、案件に応じて量を素早く拡張。納期と規模に柔軟に対応します。"},
+    "po3.h":{en:"Industry-driven matching",ja:"産業起点のマッチング"},
+    "po3.p":{en:"Rooted in the semiconductor supply chain and many industries, we understand real needs and know which IT talent a client needs.",ja:"半導体サプライチェーンと各産業に根ざし、実需を理解。お客様がどの情報人材を必要とするかを把握しています。"},
+
+    "cd.eyebrow":{en:"Cross-domain business",ja:"クロスドメイン事業"},
+    "cd.h2":{en:"Our group's cross-domain businesses are the foundation of our IT staffing",ja:"グループの多角事業こそ、情報人材サービスの底力"},
+    "cd.lead":{en:"Intelligence Silicon Technology itself spans corporate talent, R&D and smart agriculture, fintech and payments, international strategy consulting and digital services. We actually operate in these fields and face real industry needs every day — that cross-domain understanding is exactly what lets us match IT talent precisely.",ja:"智能矽材自体が、企業人材・研究開発とスマート農業・フィンテックと決済・国際戦略コンサルティング・デジタルサービスにまたがります。これらの分野で実際に事業を行い、日々現場の産業ニーズに向き合う——その横断的な理解こそが、情報人材を的確にマッチングできる底力です。"},
+    "cd1.h":{en:"Enterprise talent & technical services",ja:"企業人材・技術サービス"},
+    "cd1.p":{en:"This is our core: engineering talent, outsourced staff, project dispatch and technical advisors — deep workforce-deployment experience.",ja:"これは本業：エンジニア人材・委託人材・プロジェクト派遣・技術顧問。人材調達の経験が豊富です。"},
+    "cd2.h":{en:"R&D grants & smart agriculture",ja:"科学技術研究・スマート農業"},
+    "cd2.p":{en:"We run government R&D grants, industry-academia projects and smart agriculture (incl. AI pest detection) — we know the talent R&D and agri-economy need.",ja:"政府の科学技術助成、産学連携、スマート農業（AI病害虫検出を含む）を手がけ、研究開発と農業経済が必要とする人材を理解しています。"},
+    "cd3.h":{en:"Fintech & digital payments",ja:"フィンテック・デジタル決済"},
+    "cd3.p":{en:"Through NewPay we run merchant payments, smart payment and reconciliation — familiar with the development and security needs of financial payment systems.",ja:"NewPayを通じて加盟店決済・スマート決済・消込を運営し、金融決済システムの開発とセキュリティの要件に精通しています。"},
+    "cd4.h":{en:"Technology & strategy consulting",ja:"技術・戦略コンサルティング"},
+    "cd4.p":{en:"We actually run cross-border supply chains, technology matchmaking and project management — first-hand cross-border supply and PM experience.",ja:"越境サプライチェーン・技術マッチング・プロジェクト管理を実際に運営し、越境調達とPMの一次経験を持ちます。"},
+    "cd5.h":{en:"Web design & digital services",ja:"ウェブ制作・デジタルサービス"},
+    "cd5.p":{en:"From corporate sites and e-commerce payment integration to brand visuals — build and operations, covering front-end and digital delivery talent.",ja:"企業サイト・EC決済連携からブランドビジュアルまで、構築と運用を担い、フロントエンドとデジタル納品の人材をカバーします。"},
+    "cd6.h":{en:"So we don't start from zero",ja:"だから、ゼロからではない"},
+    "cd6.p":{en:"Others search a talent pool; we work backward from industries we actually operate in — knowing exactly which IT professionals each field needs.",ja:"他社は人材プールから探しますが、私たちは自ら営む産業のニーズから逆算し、各分野がどの情報人材を必要とするかを把握しています。"},
+    "fl.eyebrow":{en:"Operating process",ja:"運用プロセス"},
+    "fl.h2":{en:"From talent pool to placement",ja:"人材プールから常駐までのマッチング"},
+    "fl.lead":{en:"Every candidate follows the same process: from the talent pool through two-stage interviews to placement and periodic review — matching with a basis, replacement with a backup.",ja:"すべての候補者が同じプロセスを辿ります。人材プールから二段階面談、常駐、定期評価まで。マッチングには根拠を、交代には予備を。"},
+    "fl1.h":{en:"Build the talent pool",ja:"人材プール構築"},
+    "fl1.p":{en:"Build our own talent database and link an industry partner network, continuously accruing available candidates.",ja:"自社人材データベースを構築し、業界パートナー網と連携して候補者を継続的に蓄積。"},
+    "fl2.h":{en:"Parse the need",ja:"要件の解析"},
+    "fl2.p":{en:"Clarify role, tech stack and industry context, turning the client's need into precise candidate criteria.",ja:"職務・技術スタック・産業状況を明確化し、お客様のニーズを具体的な人選条件へ。"},
+    "fl3.h":{en:"Screen & interview",ja:"初選と面談"},
+    "fl3.p":{en:"We screen résumés and run technical and fit interviews first — the first gate.",ja:"当社がまず履歴書を精査し、技術・適性面談を実施。第一のゲート。"},
+    "fl4.h":{en:"Client interview & selection",ja:"お客様面談と選任"},
+    "fl4.p":{en:"Submit for the client's interview; both sides decide together — the right person for the right role.",ja:"お客様の複面に送り、双方で人選を決定。適材適所を確保。"},
+    "fl5.h":{en:"Placement & management",ja:"常駐と管理"},
+    "fl5.p":{en:"After contract, NDA and security are in place, staff start on-site; attendance, tasks and progress are reported throughout.",ja:"契約・NDA・セキュリティ整備後に常駐開始。勤怠・業務・進捗を全期間報告。"},
+    "fl6.h":{en:"Review & replacement",ja:"評価と交代"},
+    "fl6.p":{en:"Periodic appraisal; a poor fit returns to the pool and a replacement is arranged — no interruption to the project.",ja:"定期評価を実施。不適任は人材プールに戻し交代を手配。プロジェクトを止めません。"},
+    "fl.note":{en:"<b>Full management after placement</b> (onboarding, review, care, replacement, knowledge retention) is detailed in the <a href=\"it-method.html\" target=\"_blank\" rel=\"noopener\">On-site Personnel Management Method</a>.",ja:"<b>常駐後の全体管理</b>（着任・評価・ケア・交代・ナレッジ保持）は<a href=\"it-method.html\" target=\"_blank\" rel=\"noopener\">常駐人材の管理方法</a>をご覧ください。"},
+
+    "tc.eyebrow":{en:"Technology coverage",ja:"技術カバレッジ"},
+    "tc.h2":{en:"Covering mainstream technical roles",ja:"主要な技術職をカバー"},
+    "tc.lead":{en:"From front- and back-end to data, cloud and security, we cover the main technical roles an IT project needs — and keep investing in the fastest-growing generative-AI talent.",ja:"フロント・バックエンドからデータ、クラウド、セキュリティまで、情報プロジェクトに必要な主要職種を網羅。最も成長の速い生成AI人材にも継続投資します。"},
+    "tc.c1":{en:"Full-stack",ja:"フルスタック"},
+    "tc.c2":{en:"Back-end Java / .NET",ja:"バックエンド Java / .NET"},
+    "tc.c3":{en:"Front-end JS / TypeScript",ja:"フロントエンド JS / TypeScript"},
+    "tc.c4":{en:"Mobile apps",ja:"モバイルアプリ"},
+    "tc.c5":{en:"Data engineering / SQL",ja:"データエンジニアリング / SQL"},
+    "tc.c6":{en:"Data science / ML",ja:"データサイエンス / ML"},
+    "tc.c7":{en:"DevOps / CI-CD",ja:"DevOps / CI-CD"},
+    "tc.c8":{en:"Cloud AWS / Azure / GCP",ja:"クラウド AWS / Azure / GCP"},
+    "tc.c9":{en:"Information security",ja:"情報セキュリティ"},
+    "tc.c10":{en:"Generative AI",ja:"生成AI"},
+    "tc.c11":{en:"System integration (SI)",ja:"システム統合（SI）"},
+    "tc.note":{en:"※ Role distribution per international survey (Stack Overflow 2024): full-stack and back-end together make up nearly half of developers (≈47%), the most common project roles.",ja:"※ 職種分布は国際調査（Stack Overflow 2024）を参考：フルスタックとバックエンドで開発者の約半数（≈47%）を占め、案件で最も一般的な主力職種です。"},
+
+    "ds.eyebrow":{en:"Delivery & quality",ja:"納品と品質"},
+    "ds.h2":{en:"Documented delivery and quality standards",ja:"文書化された納品・品質基準"},
+    "ds.lead":{en:"Professionalism is not only in writing code, but in leaving the results behind. Clear delivery documents and quality standards keep knowledge transferable and quality verifiable.",ja:"プロフェッショナリズムはコードを書くことだけでなく、成果を残すことにあります。明確な納品文書と品質基準で、知識を継承可能に、品質を検証可能にします。"},
+    "ds.d.h":{en:"Delivery document standards",ja:"納品文書基準"},
+    "ds.d1":{en:"System and program specifications",ja:"システム・プログラム仕様書"},
+    "ds.d2":{en:"UML views (use-case / class / sequence / deployment)",ja:"UML各図（ユースケース／クラス／シーケンス／配置）"},
+    "ds.d3":{en:"Database schema and data dictionary",ja:"データベーススキーマとデータ辞書"},
+    "ds.d4":{en:"Handover docs and playbooks — knowledge transfers",ja:"引継ぎ文書とPlaybook。知識を継承"},
+    "ds.g1":{en:"Must",ja:"Must 必須"},
+    "ds.g2":{en:"Better",ja:"Better 加点"},
+    "ds.g3":{en:"Plus",ja:"Plus 発展"},
+    "ds.q.h":{en:"Quality & control",ja:"品質と管理"},
+    "ds.q1":{en:"Document grading (Must / Better / Plus) ensures a consistent baseline",ja:"文書の格付け（Must／Better／Plus）で基本を一定に"},
+    "ds.q2":{en:"Code review and version control",ja:"コードレビューとバージョン管理"},
+    "ds.q3":{en:"NDA, security and access control",ja:"NDA・セキュリティ・権限管理"},
+    "ds.q4":{en:"Knowledge retention — turnover doesn't interrupt service",ja:"ナレッジ保持。交代でもサービスを止めない"},
+
+    "sc.eyebrow":{en:"Service capacity",ja:"サービス供給力"},
+    "sc.h2":{en:"A standing 80–100-person service capacity",ja:"常態80〜100名のサービス供給力"},
+    "sc.lead":{en:"Our core is around 50 recurring IT engineers (application software) and around 30 contract engineers sourced to specific client requests (e.g. field application engineers), an overall service system of about 80–100 people; at project peaks a single month can exceed a hundred, and annual capacity often passes 1,000 service person-months. It is exactly this standing scale that led us to set up a dedicated division to formally run IT staffing. About 80% of core staffing focuses on Java/.NET, with 20% flexibly sourced to client needs.",ja:"常態で約50名の経常的な情報エンジニア（アプリケーションソフト開発）と、お客様の個別要望に応じて調達する約30名の特約エンジニア（例：FAE フィールドアプリケーションエンジニア）をコアとし、全体で約80〜100名のサービス体制です。プロジェクトのピーク時には単月で100名を超え、年間供給力は1,000人月を超えることも多くあります。まさにこの常態規模こそ、専任部門を設け情報人材派遣を正式に運営する理由です。常態人材の約80%はJava／.NETに集中し、20%はお客様のニーズに応じて柔軟に調達します。"},
+    "sc1.l":{en:"Recurring IT engineers",ja:"経常的な情報エンジニア"},
+    "sc1.s":{en:"Mainly application software development",ja:"主にアプリケーションソフト開発"},
+    "sc2.l":{en:"Contract engineers",ja:"特約エンジニア"},
+    "sc2.s":{en:"Specialists sourced to client requests (e.g. FAE)",ja:"お客様の要望に応じ調達する専門職（例：FAE）"},
+    "sc3.l":{en:"Service system scale",ja:"サービス体制の規模"},
+    "sc3.s":{en:"From standing core to overall (people)",ja:"常態コアから全体まで（名）"},
+    "sc4.l":{en:"Peak monthly service",ja:"ピーク時の月間サービス"},
+    "sc4.s":{en:"Headcount in a single peak month",ja:"ピーク単月の人数"},
+    "sc5.l":{en:"Annual service person-months",ja:"年間サービス人月"},
+    "sc5.s":{en:"Full-year cumulative delivery capacity",ja:"通年の累計供給力"},
+    "sc6.l":{en:"Core technologies",ja:"主力技術"},
+    "sc6.s":{en:"~80% focused here; the rest sourced on demand",ja:"約80%が集中、残りは需要に応じ調達"},
+    "sc.net":{en:"※ In an urgent staffing gap, we call on industry staffing partners for support, keeping the service system uninterrupted.",ja:"※ 緊急の人員不足が生じた際には、同業の人材派遣パートナーに応援を要請し、サービス体制を途切れさせません。"},
+    "sc.bar.h":{en:"Where core staffing focuses",ja:"常態人材の重心"},
+    "sc.k1":{en:"Java / .NET core",ja:"Java／.NET 主力"},
+    "sc.k2":{en:"Sourced to client needs (contract)",ja:"顧客ニーズに応じ調達（契約）"},
+    "sc.bar.note":{en:"※ About 80% of core staffing focuses on the Java/.NET technology line; the remaining ~20% are specialists sourced to specific client requests (e.g. field application engineers).",ja:"※ 常態人材の約80%はJava／.NET技術ラインに集中し、残り約20%はお客様の個別要望に応じて調達する専門職（例：FAE）です。"},
+    "ed.bar.h":{en:"Talent by education (benchmarked to industry)",ja:"人材の学歴構成（業界実務に準拠）"},
+    "ed1":{en:"Doctorate",ja:"博士"},
+    "ed2":{en:"Master's",ja:"修士"},
+    "ed3":{en:"Bachelor's (university)",ja:"学士（大学）"},
+    "ed4":{en:"Associate / vocational",ja:"専門／技術専門（技専）"},
+    "ed.note":{en:"※ The education mix is benchmarked to the MOEA Industrial Development Bureau's Data-Service-industry talent survey: most roles need an associate/bachelor degree, while senior roles such as data scientists require a master's or above. This is a planned ratio, adjusted by role and project.",ja:"※ 学歴構成は経済部工業局「データサービス産業人材調査」に準拠：多くの職務は専門／学士で対応可能、データサイエンティスト等の上級職は修士以上を要します。計画値であり、職務・案件に応じて調整します。"},
+    "kp.eyebrow":{en:"Governance metrics",ja:"ガバナンス指標"},
+    "kp.h2":{en:"Benchmarked to international practice",ja:"国際実務にベンチマーク"},
+    "kp.lead":{en:"Quality isn't managed by gut feel but by metrics and a fixed cadence. Below are benchmarks aligned to international staffing practice; specific targets are agreed per project with the client.",ja:"品質は感覚ではなく指標と一定のリズムで管理します。以下は国際的な人材派遣実務に沿ったベンチマークで、具体的な数値目標は案件ごとにお客様と合意します。"},
+    "kp1.l":{en:"On-site annual attrition",ja:"常駐の年間離職率"},
+    "kp1.s":{en:"Below the international healthy benchmark",ja:"国際的に健全とされる水準"},
+    "kp2.l":{en:"Fill speed",ja:"補充スピード"},
+    "kp2.s":{en:"Request to placement, within an agreed window",ja:"依頼から着任まで、合意した期限内"},
+    "kp3.l":{en:"Quarterly service review",ja:"四半期サービスレビュー"},
+    "kp3.s":{en:"A fixed cadence to review and adjust the plan",ja:"一定のリズムで方案を見直し調整"},
+    "kp4.l":{en:"CVs & interviews",ja:"履歴書と面談"},
+    "kp4.s":{en:"Steady candidate supply and interview scheduling",ja:"安定した人選供給と面談調整"},
+    "kp5.l":{en:"Two-stage vetting",ja:"二重の面談"},
+    "kp5.s":{en:"Our screen + client interview lift the trial pass rate",ja:"当社初選＋お客様面談で試用通過率を向上"},
+    "kp6.l":{en:"Incident reporting",ja:"異常通報"},
+    "kp6.s":{en:"Real-time escalation, handled by a dedicated desk",ja:"即時エスカレーション、専任窓口が対応"},
+
+    "ex.eyebrow":{en:"Past service experience",ja:"これまでのサービス実績"},
+    "ex.h2":{en:"Representative companies in our service footprint",ja:"サービス実績がカバーする代表的な企業"},
+    "ex.lead":{en:"The service footprint of our team and partner network spans leading companies across semiconductors, telecom, electronics brands and system integration.",ja:"当社チームとパートナー網のこれまでのサービス実績は、半導体・通信・電子ブランドからシステム統合まで、各分野の主要企業に及びます。"},
+    "ex1.h":{en:"Semiconductor / high-tech",ja:"半導体／ハイテク"},
+    "ex1.p":{en:"Rooted in the semiconductor supply chain, familiar with the IT needs of high-tech manufacturing and R&D.",ja:"半導体サプライチェーンに根ざし、ハイテク製造・研究開発現場の情報ニーズに精通。"},
+    "ex1.m":{en:"<svg width=\"13\" height=\"13\" viewBox=\"0 0 13 13\"><path d=\"M6.5 1l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7L3.3 11l.6-3.6L1.3 4.8l3.6-.5L6.5 1z\" fill=\"currentColor\"/></svg>TSMC supply-chain partner · TSMC ESG AWARD recipient",ja:"<svg width=\"13\" height=\"13\" viewBox=\"0 0 13 13\"><path d=\"M6.5 1l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7L3.3 11l.6-3.6L1.3 4.8l3.6-.5L6.5 1z\" fill=\"currentColor\"/></svg>TSMC サプライチェーンパートナー · TSMC ESG AWARD 受賞"},
+    "ex2.h":{en:"Telecom",ja:"通信"},
+    "ex2.p":{en:"Supporting development and operations of telecom core systems, billing and value-added services — fluent in high-availability, high-traffic scenarios.",ja:"通信コアシステム・課金・付加価値サービスの開発運用を支援し、高可用・大トラフィックのシーンに精通。"},
+    "ex3.h":{en:"Computing brands & software",ja:"PCブランド・ソフトウェア"},
+    "ex3.p":{en:"Serving international computing and mobile brands and security-software vendors — product, platform and security application development.",ja:"国際的なPC・モバイルブランドやセキュリティソフト企業にサービスを提供し、製品・プラットフォーム・セキュリティ応用開発をカバー。"},
+    "ex4.h":{en:"Electronics mfg / SI",ja:"電子製造／SI"},
+    "ex4.p":{en:"Familiar with ODM and electronics-manufacturing system contexts, with ERP/MES implementation and integration experience.",ja:"ODM・電子製造業のシステム現場に精通し、ERP／MES等の導入型プロジェクト統合の経験を有します。"},
+    "ex5.h":{en:"Finance",ja:"金融"},
+    "ex5.p":{en:"Understanding finance's high bar for stability, compliance and security, matching IT talent that lands.",ja:"金融業の安定性・コンプライアンス・セキュリティへの高い要求を理解し、実装できる情報人材をマッチング。"},
+    "ex6.h":{en:"Compounding",ja:"継続的な蓄積"},
+    "ex6.p":{en:"Every placement and project feeds back into the talent pool and management system — experience that compounds.",ja:"すべての常駐・案件が人材プールと管理制度に還元され、経験が複利で積み上がります。"},
+    "ex.note":{en:"※ The above are representative companies covered by the historical service footprint of our team and partner network; all trademarks and names belong to their respective owners.",ja:"※ 上記は当社チームとパートナー網のこれまでのサービス実績がカバーする代表的な企業です。各商標・名称は各社に帰属します。"},
+
+    "gs.eyebrow":{en:"International market data",ja:"国際市場データ"},
+    "gs.h2":{en:"An IT workforce market connected to the world",ja:"世界とつながる情報人材市場"},
+    "gs.lead":{en:"Our architecture isn't built in isolation — it's designed against the scale, trends and role structure of the international IT-staffing market.",ja:"私たちのアーキテクチャは独りよがりではなく、国際的な情報人材市場の規模・トレンド・職種構成に照らして設計されています。"},
+    "gs1.l":{en:"Global IT staffing",ja:"世界の IT 人材派遣"},
+    "gs1.s":{en:"2025 market size, projected to reach $152B by 2031",ja:"2025年市場規模、2031年には $152B と予測"},
+    "gs2.l":{en:"Contingent / temporary delivery",ja:"有期・臨時での提供"},
+    "gs2.s":{en:"IT talent is sourced flexibly for the most part (vs ~37% permanent)",ja:"情報人材は柔軟な雇用が主流（正社員は約37%）"},
+    "gs3.l":{en:"Software-development roles",ja:"ソフトウェア開発職"},
+    "gs3.s":{en:"The largest skill demand; generative AI growing fastest",ja:"最大のスキル需要。生成AIが最速で成長"},
+    "gs4.l":{en:"Professional developers worldwide",ja:"世界の専門開発者"},
+    "gs4.s":{en:"Asia has the largest and fastest-growing talent pool",ja:"アジアが最大かつ最も成長の速い人材プール"},
+    "gs5.l":{en:"North America market share",ja:"北米の市場シェア"},
+    "gs5.s":{en:"Largest region; Asia-Pacific grows fastest (CAGR ~8%)",ja:"最大地域。アジア太平洋が最速成長（CAGR ~8%）"},
+    "gs6.l":{en:"Global staffing total",ja:"世界の人材派遣総額"},
+    "gs6.s":{en:"2024 whole-market size (all staffing types)",ja:"2024年の全市場規模（全人材種別）"},
+    "gs.bar.h":{en:"Developer role distribution (Stack Overflow 2024)",ja:"開発者の職種分布（Stack Overflow 2024）"},
+    "gs.b1":{en:"Full-stack",ja:"フルスタック"},
+    "gs.b2":{en:"Back-end",ja:"バックエンド"},
+    "gs.b3":{en:"Front-end",ja:"フロントエンド"},
+    "gs.b4":{en:"Mobile",ja:"モバイル"},
+    "gs.b5":{en:"Data engineering",ja:"データエンジニアリング"},
+    "gs.b6":{en:"DevOps",ja:"DevOps"},
+    "gs.b7":{en:"Cloud infrastructure",ja:"クラウド基盤"},
+    "gs.b8":{en:"Security",ja:"セキュリティ"},
+    "gs.note":{en:"※ Data for 2024–2025, compiled from Mordor Intelligence, Staffing Industry Analysts, the Stack Overflow Developer Survey and others. Market sizes and shares are mostly research-firm estimates with differing definitions — directional only; Stack Overflow is an actual survey (n≈58,950, single-choice current role).",ja:"※ 2024–2025年のデータ。Mordor Intelligence、Staffing Industry Analysts、Stack Overflow Developer Survey 等より集約。市場規模・シェアの多くは定義の異なる調査機関の推計で方向性の参考です。Stack Overflow は実調査（n≈58,950、現職の単一選択）。"},
+
+    "cl.h":{en:"Delivering every IT professional to listed-company standards",ja:"上場企業水準で、すべての情報人材を届ける"},
+    "cl.p":{en:"A new division, a new corporate structure, internationally benchmarked process and metrics — our aim is not just to find people, but to deliver the right person to you reliably, at listed-company standards.",ja:"新しい部門、新しい企業体制、国際基準のプロセスと指標。私たちの目標は「人を見つける」ことではなく、上場企業水準で、適材を安定してお客様へ届けることです。"},
+    "cl.cta":{en:"See the On-site Personnel Management Method",ja:"常駐人材の管理方法を見る"},
+
+    "foot":{en:"Intelligence Silicon Technology · Information Services　|　IT Staffing Architecture　|　Market data is directional; specific services, metrics and evidence are agreed per project with the client.",ja:"智能矽材 · 智能情報サービス事業体　|　情報人材アーキテクチャ　|　市場データは方向性の参考です。具体的なサービス・指標・根拠は案件ごとにお客様と合意します。"}
+  };
+  var nodes=[].slice.call(document.querySelectorAll('[data-i18n]'));
+  nodes.forEach(function(el){ el.setAttribute('data-zh', el.innerHTML); });
+  var LANGCODE={zh:"zh-Hant",en:"en",ja:"ja"};
+  function setLang(l){
+    if(l!=='zh'&&l!=='en'&&l!=='ja') l='zh';
+    root.setAttribute('data-lang',l);
+    root.setAttribute('lang',LANGCODE[l]);
+    nodes.forEach(function(el){
+      var k=el.getAttribute('data-i18n');
+      if(l==='zh'){ el.innerHTML=el.getAttribute('data-zh'); }
+      else if(DICT[k]&&DICT[k][l]!=null){ el.innerHTML=DICT[k][l]; }
+    });
+    document.querySelectorAll('[data-lang-btn]').forEach(function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-lang-btn')===l?'true':'false');
+    });
+    try{localStorage.setItem('ist-lang',l);}catch(e){}
+  }
+  document.querySelectorAll('[data-lang-btn]').forEach(function(b){
+    b.addEventListener('click',function(){ setLang(b.getAttribute('data-lang-btn')); });
+  });
+  var saved=null; try{saved=localStorage.getItem('ist-lang');}catch(e){}
+  setLang(saved||'zh');
+})();
+</script>

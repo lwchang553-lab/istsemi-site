@@ -1,0 +1,555 @@
+<title>駐點人員管理方法</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;500;700;900&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: client-facing personnel-management method — compact dark hero, then principles, lifecycle, roles, governance, compliance, escalation. Ink-navy + teal; gold for emphasis. Mirrors the dept site identity. Trilingual zh/en/ja via data-i18n + DICT, shares the ist-lang key with the main site. */
+:root{
+  --bg:#f4f7fa; --surface:#ffffff; --surface-2:#eaeff5;
+  --fg:#111b27; --muted:#54657a; --faint:#8494a6;
+  --line:#dbe3ec; --line-2:#c5d0dc;
+  --primary:#1f6fb2; --primary-ink:#18568b; --primary-soft:#e4f0f9;
+  --teal:#0e9b8e; --teal-soft:#dbf2ef;
+  --gold:#b0801f; --gold-soft:#f6ecd6;
+  --shadow:0 1px 2px rgba(17,27,39,.05),0 10px 30px rgba(17,27,39,.07);
+  --r:16px; --r-sm:10px;
+  --ink-grad:linear-gradient(150deg,#0b1f33 0%,#0e2a44 45%,#123f5c 100%);
+  --ff-body:"Noto Sans TC",system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;
+  --ff-disp:"Space Grotesk","Noto Sans TC",system-ui,sans-serif;
+  --fs-h1:clamp(1.8rem,1.2rem + 2.6vw,2.7rem);
+  --fs-h2:clamp(1.4rem,1.1rem + 1.4vw,1.95rem);
+  --fs-body:1rem; --fs-sm:.86rem; --fs-xs:.76rem;
+  --maxw:1120px;
+}
+:root[data-lang="ja"]{
+  --ff-body:"Noto Sans JP",system-ui,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  --ff-disp:"Space Grotesk","Noto Sans JP",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b121b; --surface:#151e29; --surface-2:#1a2634;
+  --fg:#e8eef5; --muted:#9aaabd; --faint:#6f8094;
+  --line:#26333f; --line-2:#35434f;
+  --primary:#54a2dd; --primary-ink:#8cc3ea; --primary-soft:#143049;
+  --teal:#2cb6a7; --teal-soft:#0e2f2b;
+  --gold:#d6a949; --gold-soft:#2f2612;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.36);
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0b121b; --surface:#151e29; --surface-2:#1a2634;
+  --fg:#e8eef5; --muted:#9aaabd; --faint:#6f8094;
+  --line:#26333f; --line-2:#35434f;
+  --primary:#54a2dd; --primary-ink:#8cc3ea; --primary-soft:#143049;
+  --teal:#2cb6a7; --teal-soft:#0e2f2b;
+  --gold:#d6a949; --gold-soft:#2f2612;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.36);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--ff-body);font-size:var(--fs-body);line-height:1.68;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:var(--maxw);margin-inline:auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+section{padding-block:clamp(2.6rem,2rem + 2.2vw,4rem)}
+h1,h2,h3{margin:0;text-wrap:balance;font-weight:900;letter-spacing:-.01em;line-height:1.22}
+p{margin:0}
+.eyebrow{font-family:var(--ff-disp);font-size:var(--fs-xs);font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--primary-ink)}
+.lead{color:var(--muted);font-size:clamp(1rem,.96rem + .3vw,1.12rem);line-height:1.72}
+.band{border-top:1px solid var(--line)} .band.alt{background:var(--surface-2)}
+.shead{max-width:64ch;margin-bottom:2rem}
+.shead h2{font-size:var(--fs-h2);margin-top:.5rem}
+.shead p{margin-top:.7rem}
+
+/* hero */
+.hero{background:var(--ink-grad);color:#eaf2f8;position:relative;overflow:hidden;
+  margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px))}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(55% 60% at 88% 0,rgba(44,182,167,.2),transparent 60%);pointer-events:none}
+.hero .wrap{position:relative;z-index:1}
+.hbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:1rem;border-bottom:1px solid rgba(255,255,255,.12);flex-wrap:wrap}
+.hbar .brand{display:flex;align-items:center;gap:.7rem;font-weight:700;color:#fff;letter-spacing:.02em}
+.hbar .brand .ist-logo{height:32px;width:auto;flex:none;display:block}
+.hbar .brand .divider{width:1px;height:26px;background:rgba(255,255,255,.2);flex:none}
+.hbar .brand .dept{font-size:.98rem}
+.hbar-right{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.hbar .tagdoc{font-size:var(--fs-xs);color:rgba(234,242,248,.6);letter-spacing:.08em;text-transform:uppercase;font-family:var(--ff-disp)}
+.backsite{font-size:var(--fs-xs);color:rgba(234,242,248,.78);text-decoration:none;display:inline-flex;align-items:center;gap:.3rem}
+.backsite:hover{color:#fff}
+.langsw{display:inline-flex;border:1px solid rgba(255,255,255,.22);border-radius:999px;overflow:hidden}
+.langsw button{appearance:none;background:transparent;border:0;color:rgba(234,242,248,.7);font-family:var(--ff-body);font-size:var(--fs-xs);padding:.34rem .64rem;cursor:pointer;line-height:1;min-width:2.1rem}
+.langsw button + button{border-left:1px solid rgba(255,255,255,.16)}
+.langsw button:hover{color:#fff}
+.langsw button[aria-pressed="true"]{background:rgba(255,255,255,.92);color:#0e2a44;font-weight:700}
+@media (max-width:460px){.hbar .brand .ist-logo{height:26px}.hbar .brand .dept{font-size:.9rem}}
+.hero-main{padding-block:clamp(2.2rem,1.4rem + 3vw,3.6rem);max-width:60ch}
+.hero .kick{display:inline-flex;align-items:center;gap:.5rem;background:rgba(44,182,167,.16);border:1px solid rgba(44,182,167,.4);color:#8fe6da;border-radius:999px;padding:.32rem .8rem;font-size:var(--fs-xs);font-weight:500}
+.hero h1{font-size:var(--fs-h1);color:#fff;margin:1rem 0 .9rem}
+.hero p{color:rgba(234,242,248,.86);font-size:clamp(1rem,.95rem + .3vw,1.14rem);line-height:1.72}
+
+/* principles */
+.princ{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.pc{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:1.3rem;display:flex;flex-direction:column;gap:.4rem;min-width:0}
+.pc .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal);margin-bottom:.2rem}
+.pc h3{font-size:1.04rem}
+.pc p{font-size:var(--fs-sm);color:var(--muted)}
+
+/* lifecycle */
+.life{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem}
+.ph{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:1.15rem 1.1rem;display:flex;flex-direction:column;gap:.4rem;min-width:0;position:relative}
+.ph .no{font-family:var(--ff-disp);font-weight:700;font-size:.82rem;color:#fff;background:var(--primary);width:1.9rem;height:1.9rem;border-radius:50%;display:grid;place-items:center;letter-spacing:.02em}
+.ph h3{font-size:1rem;margin-top:.2rem}
+.ph ul{list-style:none;margin:.2rem 0 0;padding:0;display:flex;flex-direction:column;gap:.3rem}
+.ph li{font-size:var(--fs-xs);color:var(--muted);line-height:1.5;display:flex;gap:.4rem}
+.ph li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--teal);margin-top:.5rem;flex:none}
+.ph .vis{margin-top:.55rem;padding-top:.5rem;border-top:1px dashed var(--line);font-size:var(--fs-xs);color:var(--primary-ink);line-height:1.5}
+.ph .vis b{color:var(--primary-ink);font-weight:700}
+.lifenote{margin-top:.9rem;display:flex;gap:.6rem;align-items:center;font-size:var(--fs-sm);color:var(--muted);background:var(--teal-soft);border:1px dashed var(--line-2);border-radius:var(--r-sm);padding:.7rem 1rem}
+.lifenote b{color:var(--fg)}
+
+/* roles table */
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.role{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:1.3rem;min-width:0}
+.role .tag{display:inline-block;font-size:var(--fs-xs);font-weight:700;letter-spacing:.06em;padding:.25rem .65rem;border-radius:999px;margin-bottom:.7rem}
+.role.c .tag{background:var(--primary-soft);color:var(--primary-ink)}
+.role.i .tag{background:var(--teal-soft);color:var(--teal)}
+.role.s .tag{background:var(--gold-soft);color:var(--gold)}
+.role h3{font-size:1.02rem;margin-bottom:.5rem}
+.role ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.45rem}
+.role li{font-size:var(--fs-sm);color:var(--muted);display:flex;gap:.5rem;line-height:1.5}
+.role li svg{flex:none;margin-top:.26rem}
+
+/* governance */
+.gov{display:grid;grid-template-columns:1.2fr 1fr;gap:1.2rem;align-items:start}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:.8rem}
+.kpi{border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);padding:1rem 1.1rem}
+.kpi h4{margin:0 0 .15rem;font-size:.96rem;font-weight:700}
+.kpi p{font-size:var(--fs-xs);color:var(--muted)}
+.cadence{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:1.3rem}
+.cadence h3{font-size:1.04rem;margin-bottom:.6rem}
+.cadence .row{display:flex;justify-content:space-between;gap:1rem;padding:.5rem 0;border-top:1px solid var(--line);font-size:var(--fs-sm)}
+.cadence .row:first-of-type{border-top:0}
+.cadence .row .k{color:var(--fg)}
+.cadence .row .v{color:var(--muted);text-align:right}
+
+/* compliance + escalation */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+.panel{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:1.4rem;min-width:0}
+.panel h3{font-size:1.1rem;margin-bottom:.7rem;display:flex;align-items:center;gap:.5rem}
+.panel ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.5rem}
+.panel li{font-size:var(--fs-sm);color:var(--muted);display:flex;gap:.5rem;line-height:1.5}
+.panel li svg{flex:none;margin-top:.26rem}
+.esc{display:flex;flex-direction:column;gap:.6rem}
+.escstep{display:flex;gap:.8rem;align-items:flex-start}
+.escstep .lv{font-family:var(--ff-disp);font-weight:700;font-size:.74rem;color:#fff;background:var(--primary);padding:.2rem .5rem;border-radius:6px;flex:none;margin-top:.1rem}
+.escstep .t{font-size:var(--fs-sm)}
+.escstep .t b{display:block}
+.escstep .t span{color:var(--muted);font-size:var(--fs-xs)}
+
+/* close */
+.close{background:var(--ink-grad);color:#eaf2f8;border-radius:var(--r);padding:clamp(1.5rem,1rem + 1.6vw,2.2rem);position:relative;overflow:hidden}
+.close::after{content:"";position:absolute;inset:0;background:radial-gradient(50% 60% at 90% 0,rgba(44,182,167,.18),transparent 60%);pointer-events:none}
+.close>*{position:relative;z-index:1}
+.close h2{color:#fff;font-size:var(--fs-h2);margin-bottom:.5rem}
+.close p{color:rgba(234,242,248,.86);font-size:var(--fs-sm);max-width:62ch}
+
+.foot{border-top:1px solid var(--line);background:var(--surface-2)}
+.foot .wrap{padding-block:1.6rem}
+.foot p{font-size:var(--fs-xs);color:var(--faint);line-height:1.6}
+
+@media (max-width:960px){
+  .princ{grid-template-columns:1fr 1fr}.life{grid-template-columns:1fr 1fr}
+  .roles{grid-template-columns:1fr}.gov{grid-template-columns:1fr}.two{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .princ,.life,.kpis{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hbar">
+      <div class="brand">
+        <svg class="ist-logo" viewBox="40 30 1500 360" role="img" aria-label="IST 智能矽材 Intelligence Silicon Technology"><g transform="translate(200,210) scale(.8)"><g><path d="M-14,-180 L-169.9,-90.0 L-169.9,90.0 L-14,180 Z" fill="#00c8ff"/><path d="M-14,-112 L-118,-52 L-118,2 L-50,41 L-50,92 L-124,135" fill="none" stroke="#011a22" stroke-width="17" stroke-linejoin="miter"/>
+<path d="M-171.88457268119896,-30 L-76,-85" fill="none" stroke="#011a22" stroke-width="14"/>
+<path d="M-12,40 L-42,56" fill="none" stroke="#011a22" stroke-width="14"/></g><path d="M14,-180 V180" stroke="#0093bf" stroke-width="12" stroke-linecap="round"/><path d="M36,-150 H64 L92,-178 H112" fill="none" stroke="#00c8ff" stroke-width="11" stroke-linecap="butt" stroke-linejoin="miter"/><circle cx="126" cy="-178" r="14" fill="none" stroke="#00c8ff" stroke-width="10"/><path d="M36,-96 H150 L178,-68 H200" fill="none" stroke="#0093bf" stroke-width="11" stroke-linecap="butt" stroke-linejoin="miter"/><rect x="200" y="-82" width="28" height="28" fill="#0093bf"/><rect x="209" y="-73" width="10" height="10" fill="#011a22"/><path d="M36,-24 H118" fill="none" stroke="#00c8ff" stroke-width="11" stroke-linecap="butt" stroke-linejoin="miter"/><circle cx="132" cy="-24" r="14" fill="none" stroke="#00c8ff" stroke-width="10"/><path d="M36,32 H86 L114,60 H178" fill="none" stroke="#0093bf" stroke-width="11" stroke-linecap="butt" stroke-linejoin="miter"/><rect x="178" y="46" width="28" height="28" fill="#0093bf"/><rect x="187" y="55" width="10" height="10" fill="#011a22"/><path d="M36,96 H130 L152,118" fill="none" stroke="#00c8ff" stroke-width="11" stroke-linecap="butt" stroke-linejoin="miter"/><circle cx="162" cy="128" r="14" fill="none" stroke="#00c8ff" stroke-width="10"/><path d="M36,150 H64 L92,178 H112" fill="none" stroke="#0093bf" stroke-width="11" stroke-linecap="butt" stroke-linejoin="miter"/><circle cx="126" cy="178" r="14" fill="none" stroke="#0093bf" stroke-width="10"/><g transform="translate(352,0)"><circle r="112" fill="#00c8ff"/><circle r="97" fill="none" stroke="#011a22" stroke-width="6"/><g transform="translate(-8,0)"><circle r="78" fill="none" stroke="#011a22" stroke-width="7"/><ellipse rx="33" ry="78" fill="none" stroke="#011a22" stroke-width="7"/><line x1="0" y1="-78" x2="0" y2="78" stroke="#011a22" stroke-width="7"/><line x1="-78" y1="0" x2="78" y2="0" stroke="#011a22" stroke-width="7"/><path d="M-68,-39 Q0,-28 68,-39 M-68,39 Q0,28 68,39" fill="none" stroke="#011a22" stroke-width="7"/></g><g transform="translate(42,22) scale(.95)"><path d="M34,-22 C24,-34 -6,-36 -10,-20 C-14,-4 34,0 30,20 C26,38 -6,36 -16,22 M10,-44 V-28 M10,30 V46" fill="none" stroke-linecap="round" stroke-width="28" stroke="#00c8ff"/><path d="M34,-22 C24,-34 -6,-36 -10,-20 C-14,-4 34,0 30,20 C26,38 -6,36 -16,22 M10,-44 V-28 M10,30 V46" fill="none" stroke-linecap="round" stroke-width="10" stroke="#011a22"/></g></g></g>
+<text x="636" y="225" style="font-family:Inter;font-size:120px;letter-spacing:4px"><tspan font-weight="800" fill="#00c8ff">IST</tspan><tspan dx="30" font-weight="700" fill="#7fe3ff" style="font-family:'Noto Sans TC';font-size:96px;letter-spacing:10px">智能矽材</tspan></text>
+<text x="640" y="290" style="font-family:Inter;font-weight:400;font-size:33px;letter-spacing:5.6px" fill="#ffffff">INTELLIGENCE SILICON TECHNOLOGY</text></svg>
+        <span class="divider"></span>
+        <span class="dept" data-i18n="brand.dept">智能資訊服務事業體</span>
+      </div>
+      <div class="hbar-right">
+        <a class="backsite" href="itservices.html"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M8 2L3.5 6.5 8 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="nav.site">部門網站</span></a>
+        <span class="tagdoc">Personnel Management Method</span>
+        <div class="langsw" role="group" aria-label="Language">
+          <button type="button" data-lang-btn="zh">中</button>
+          <button type="button" data-lang-btn="en">EN</button>
+          <button type="button" data-lang-btn="ja">日</button>
+        </div>
+      </div>
+    </div>
+    <div class="hero-main">
+      <span class="kick" data-i18n="hero.kick">● 駐點人員 · 全程可視的管理制度</span>
+      <h1 data-i18n="hero.h1">我們如何管理每一位派到您身邊的人</h1>
+      <p data-i18n="hero.p">派遣不是「把人送到就結束」。從選才、到任、執行、考核到關懷與汰換，我們以一套制度化、透明、可追蹤的方法管理駐點人員，讓您清楚掌握每一個環節。</p>
+    </div>
+  </div>
+</header>
+
+<!-- PRINCIPLES -->
+<section>
+  <div class="wrap">
+    <div class="shead">
+      <p class="eyebrow" data-i18n="pr.eyebrow">管理理念</p>
+      <h2 data-i18n="pr.h2">四個管理原則</h2>
+      <p class="lead" data-i18n="pr.lead">這套方法建立在四個原則上，確保派到您身邊的人，不只是「找得到」，更是「管得住、留得久、做得好」。</p>
+    </div>
+    <div class="princ">
+      <div class="pc">
+        <span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.7"/><path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+        <h3 data-i18n="pr1.h">產業導向媒合</h3>
+        <p data-i18n="pr1.p">先懂您的產業與技術場景，再對準需求找人，而非只看履歷關鍵字。</p>
+      </div>
+      <div class="pc">
+        <span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2l6 2.6v4.3C16 13 13.5 16 10 18 6.5 16 4 13 4 8.9V4.6L10 2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.4 9.8l1.8 1.8 3.4-3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <h3 data-i18n="pr2.h">雙重把關</h3>
+        <p data-i18n="pr2.p">智能方先行面談與適配評估，再送交您複核，兩道關卡確保人對。</p>
+      </div>
+      <div class="pc">
+        <span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 4h12v12H4z" stroke="currentColor" stroke-width="1.6"/><path d="M7 8h6M7 11h6M7 14h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+        <h3 data-i18n="pr3.h">制度化透明</h3>
+        <p data-i18n="pr3.p">出勤、任務、考核與問題處理皆有紀錄與回報，進度您看得到。</p>
+      </div>
+      <div class="pc">
+        <span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 17s-6-3.6-6-8a3.4 3.4 0 016-2.2A3.4 3.4 0 0116 9c0 4.4-6 8-6 8z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
+        <h3 data-i18n="pr4.h">關懷與改善</h3>
+        <p data-i18n="pr4.p">定期關懷駐點人員、蒐集您的回饋，持續優化服務與人員表現。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LIFECYCLE -->
+<section class="band alt">
+  <div class="wrap">
+    <div class="shead">
+      <p class="eyebrow" data-i18n="lc.eyebrow">管理流程</p>
+      <h2 data-i18n="lc.h2">駐點人員全生命週期管理</h2>
+      <p class="lead" data-i18n="lc.lead">從媒合到退場，每一位駐點人員都走同一套流程。每個階段我們做什麼、您能看到什麼，一目了然。</p>
+    </div>
+    <div class="life">
+      <div class="ph">
+        <span class="no">01</span>
+        <h3 data-i18n="ph1.h">需求釐清與媒合</h3>
+        <ul><li data-i18n="ph1.l1">盤點職缺、技術棧與產業場景</li><li data-i18n="ph1.l2">搜尋自有人才庫＋彈性調派</li></ul>
+        <p class="vis" data-i18n="ph1.vis"><b>您看到：</b>人才推薦清單與適配說明</p>
+      </div>
+      <div class="ph">
+        <span class="no">02</span>
+        <h3 data-i18n="ph2.h">雙重面談與選任</h3>
+        <ul><li data-i18n="ph2.l1">智能方初面與適配評估</li><li data-i18n="ph2.l2">送交您複面、共同決定人選</li></ul>
+        <p class="vis" data-i18n="ph2.vis"><b>您看到：</b>候選人履歷與面談安排</p>
+      </div>
+      <div class="ph">
+        <span class="no">03</span>
+        <h3 data-i18n="ph3.h">到任與交接</h3>
+        <ul><li data-i18n="ph3.l1">合約、保密（NDA）、資安與設備到位</li><li data-i18n="ph3.l2">報到、環境與工作交接</li></ul>
+        <p class="vis" data-i18n="ph3.vis"><b>您看到：</b>到任確認與合規文件</p>
+      </div>
+      <div class="ph">
+        <span class="no">04</span>
+        <h3 data-i18n="ph4.h">駐點執行與回報</h3>
+        <ul><li data-i18n="ph4.l1">出勤、工時與任務追蹤</li><li data-i18n="ph4.l2">任務文件化，知識留存</li><li data-i18n="ph4.l3">定期進度回報與異常通報</li></ul>
+        <p class="vis" data-i18n="ph4.vis"><b>您看到：</b>出勤與進度回報</p>
+      </div>
+      <div class="ph">
+        <span class="no">05</span>
+        <h3 data-i18n="ph5.h">定期考核</h3>
+        <ul><li data-i18n="ph5.l1">人員績效評鑑</li><li data-i18n="ph5.l2">蒐集您的回饋、定期檢討（QBR）</li></ul>
+        <p class="vis" data-i18n="ph5.vis"><b>您看到：</b>評鑑結果與檢討會</p>
+      </div>
+      <div class="ph">
+        <span class="no">06</span>
+        <h3 data-i18n="ph6.h">關懷與留任</h3>
+        <ul><li data-i18n="ph6.l1">駐點日常關懷與溝通</li><li data-i18n="ph6.l2">職涯發展、穩定留任</li></ul>
+        <p class="vis" data-i18n="ph6.vis"><b>您看到：</b>人員穩定度與關懷紀錄</p>
+      </div>
+      <div class="ph">
+        <span class="no">07</span>
+        <h3 data-i18n="ph7.h">異常汰換與退場</h3>
+        <ul><li data-i18n="ph7.l1">不適任即時處理、安排替代人選</li><li data-i18n="ph7.l2">退場知識交接、權限與資料回收</li></ul>
+        <p class="vis" data-i18n="ph7.vis"><b>您看到：</b>替補方案與交接紀錄</p>
+      </div>
+      <div class="ph" style="justify-content:center;background:var(--teal-soft);border-color:var(--line-2)">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M4 13a9 9 0 1 1 2.7 6.4M4 19.5V13h6.5" stroke="var(--teal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3 style="margin-top:.4rem" data-i18n="cyc.h">持續循環</h3>
+        <p style="font-size:var(--fs-xs);color:var(--muted);margin:0" data-i18n="cyc.p">歸建人員回到人才庫再部署，制度與口碑持續累積。</p>
+      </div>
+    </div>
+    <div class="lifenote">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7.3" stroke="var(--muted)" stroke-width="1.5"/><path d="M9 5.5v4M9 12.5h.01" stroke="var(--muted)" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span data-i18n="lifenote"><b>核心承諾：</b>不適任不是問題，「處理慢」才是。我們以備援人才庫確保替換不中斷您的專案。</span>
+    </div>
+  </div>
+</section>
+
+<!-- ROLES -->
+<section>
+  <div class="wrap">
+    <div class="shead">
+      <p class="eyebrow" data-i18n="rl.eyebrow">權責分工</p>
+      <h2 data-i18n="rl.h2">三方角色與責任</h2>
+      <p class="lead" data-i18n="rl.lead">管理不是智能單方的事。清楚的三方分工，讓合作順暢、責任分明。</p>
+    </div>
+    <div class="roles">
+      <div class="role c">
+        <span class="tag" data-i18n="role1.tag">業主（要派單位）</span>
+        <h3 data-i18n="role1.h">方向與驗收</h3>
+        <ul>
+          <li><svg width="15" height="15" viewBox="0 0 15 15"><path d="M3 8l2.5 2.5L12 4" fill="none" stroke="var(--primary)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="role1.l1">提出需求、技術場景與期望</span></li>
+          <li><svg width="15" height="15" viewBox="0 0 15 15"><path d="M3 8l2.5 2.5L12 4" fill="none" stroke="var(--primary)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="role1.l2">指派現場工作與驗收成果</span></li>
+          <li><svg width="15" height="15" viewBox="0 0 15 15"><path d="M3 8l2.5 2.5L12 4" fill="none" stroke="var(--primary)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="role1.l3">提供回饋、參與定期檢討</span></li>
+        </ul>
+      </div>
+      <div class="role i">
+        <span class="tag" data-i18n="role2.tag">智能（派遣管理方）</span>
+        <h3 data-i18n="role2.h">媒合與全程管理</h3>
+        <ul>
+          <li><svg width="15" height="15" viewBox="0 0 15 15"><path d="M3 8l2.5 2.5L12 4" fill="none" stroke="var(--teal)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="role2.l1">媒合、選任與合規到位</span></li>
+          <li><svg width="15" height="15" viewBox="0 0 15 15"><path d="M3 8l2.5 2.5L12 4" fill="none" stroke="var(--teal)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="role2.l2">人員考核、關懷、留任與汰換</span></li>
+          <li><svg width="15" height="15" viewBox="0 0 15 15"><path d="M3 8l2.5 2.5L12 4" fill="none" stroke="var(--teal)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="role2.l3">專責窗口、回報與問題升級</span></li>
+        </ul>
+      </div>
+      <div class="role s">
+        <span class="tag" data-i18n="role3.tag">駐點人員</span>
+        <h3 data-i18n="role3.h">專業與交付</h3>
+        <ul>
+          <li><svg width="15" height="15" viewBox="0 0 15 15"><path d="M3 8l2.5 2.5L12 4" fill="none" stroke="var(--gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="role3.l1">依指派完成工作與交付</span></li>
+          <li><svg width="15" height="15" viewBox="0 0 15 15"><path d="M3 8l2.5 2.5L12 4" fill="none" stroke="var(--gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="role3.l2">遵守保密、資安與現場規範</span></li>
+          <li><svg width="15" height="15" viewBox="0 0 15 15"><path d="M3 8l2.5 2.5L12 4" fill="none" stroke="var(--gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="role3.l3">回報進度、反映問題</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GOVERNANCE -->
+<section class="band alt">
+  <div class="wrap">
+    <div class="shead">
+      <p class="eyebrow" data-i18n="gv.eyebrow">治理與品質</p>
+      <h2 data-i18n="gv.h2">用指標與節奏管好服務</h2>
+      <p class="lead" data-i18n="gv.lead">管理品質不靠感覺，靠指標與固定節奏。本方法對標國際人力派遣實務；具體數值目標會依專案與您共同議定，並定期檢視調整。</p>
+    </div>
+    <div class="gov">
+      <div class="kpis">
+        <div class="kpi"><h4 data-i18n="kpi1.h">補位速度</h4><p data-i18n="kpi1.p">需求到人員到位的天數</p></div>
+        <div class="kpi"><h4 data-i18n="kpi2.h">出勤穩定</h4><p data-i18n="kpi2.p">出勤率與準時率</p></div>
+        <div class="kpi"><h4 data-i18n="kpi3.h">人員留任</h4><p data-i18n="kpi3.p">駐點留任率與平均在職期</p></div>
+        <div class="kpi"><h4 data-i18n="kpi4.h">媒合品質</h4><p data-i18n="kpi4.p">面試／試用通過率</p></div>
+        <div class="kpi"><h4 data-i18n="kpi5.h">服務水準</h4><p data-i18n="kpi5.p">SLA 達成、問題處理時效</p></div>
+        <div class="kpi"><h4 data-i18n="kpi6.h">客戶滿意</h4><p data-i18n="kpi6.p">駐點評鑑與滿意度</p></div>
+        <div class="kpi"><h4 data-i18n="kpi7.h">知識留存</h4><p data-i18n="kpi7.p">文件／playbook 覆蓋率，人員輪替知識不流失</p></div>
+        <div class="kpi"><h4 data-i18n="kpi8.h">合規落實</h4><p data-i18n="kpi8.p">勞動法遵、保密與資安稽核</p></div>
+      </div>
+      <div class="cadence">
+        <h3 data-i18n="cad.h">固定管理節奏</h3>
+        <div class="row"><span class="k" data-i18n="cad.r1k">出勤／進度回報</span><span class="v" data-i18n="cad.r1v">定期（週／月）</span></div>
+        <div class="row"><span class="k" data-i18n="cad.r2k">人員考核</span><span class="v" data-i18n="cad.r2v">定期評鑑</span></div>
+        <div class="row"><span class="k" data-i18n="cad.r3k">服務檢討會（QBR）</span><span class="v" data-i18n="cad.r3v">季度</span></div>
+        <div class="row"><span class="k" data-i18n="cad.r4k">異常通報</span><span class="v" data-i18n="cad.r4v">即時</span></div>
+        <div class="row"><span class="k" data-i18n="cad.r5k">服務報表</span><span class="v" data-i18n="cad.r5v">依約提供</span></div>
+      </div>
+    </div>
+    <p style="margin-top:1.3rem;font-size:var(--fs-xs);color:var(--faint);line-height:1.6" data-i18n="gv.src">本管理方法對標國際人力派遣／約聘人力管理實務：人員全生命週期管理、SLA 與季度檢討（QBR）治理、供應商評分與平台化透明、以集中治理控管僱用分類（共同僱用）風險，並以備援人才庫與知識留存降低人員輪替衝擊（國際標竿：駐點年流失率低於 15% 視為健康）。參考：Staffing Industry Analysts、AMS、Kelly OCG、PeopleScout 等業界實務。</p>
+  </div>
+</section>
+
+<!-- COMPLIANCE + ESCALATION -->
+<section>
+  <div class="wrap">
+    <div class="two">
+      <div class="panel">
+        <h3><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2l6 2.6v4.3C16 13 13.5 16 10 18 6.5 16 4 13 4 8.9V4.6L10 2z" stroke="var(--teal)" stroke-width="1.6" stroke-linejoin="round"/></svg><span data-i18n="cp.h">合規與資安</span></h3>
+        <ul>
+          <li><svg width="15" height="15" viewBox="0 0 15 15"><path d="M3 8l2.5 2.5L12 4" fill="none" stroke="var(--teal)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="cp.l1">依勞動法令處理派遣／要派關係與勞健保</span></li>
+          <li><svg width="15" height="15" viewBox="0 0 15 15"><path d="M3 8l2.5 2.5L12 4" fill="none" stroke="var(--teal)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="cp.l2">簽署保密協議（NDA），落實資料與權限控管</span></li>
+          <li><svg width="15" height="15" viewBox="0 0 15 15"><path d="M3 8l2.5 2.5L12 4" fill="none" stroke="var(--teal)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="cp.l3">遵循客戶現場資安規範與職安要求</span></li>
+          <li><svg width="15" height="15" viewBox="0 0 15 15"><path d="M3 8l2.5 2.5L12 4" fill="none" stroke="var(--teal)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="cp.l4">退場時回收權限、設備與資料，確保無殘留</span></li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 3v6l4 2" stroke="var(--primary)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="10" r="7.3" stroke="var(--primary)" stroke-width="1.6"/></svg><span data-i18n="ep.h">溝通與問題升級</span></h3>
+        <div class="esc">
+          <div class="escstep"><span class="lv" data-i18n="esc0.lv">窗口</span><span class="t"><b data-i18n="esc0.b">專責服務窗口</b><span data-i18n="esc0.s">日常溝通與單一聯絡人</span></span></div>
+          <div class="escstep"><span class="lv">L1</span><span class="t"><b data-i18n="esc1.b">第一線處理</b><span data-i18n="esc1.s">服務窗口即時回應與協調</span></span></div>
+          <div class="escstep"><span class="lv">L2</span><span class="t"><b data-i18n="esc2.b">主管介入</b><span data-i18n="esc2.s">管理主管處理人員或服務爭議</span></span></div>
+          <div class="escstep"><span class="lv">L3</span><span class="t"><b data-i18n="esc3.b">定期檢討／調整</b><span data-i18n="esc3.s">於 QBR 檢視並調整人員或方案</span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLOSE -->
+<section class="band alt">
+  <div class="wrap">
+    <div class="close">
+      <h2 data-i18n="cl.h">讓您放心把關鍵工作交出去</h2>
+      <p data-i18n="cl.p">一套清楚的管理方法，代表您交付的每一位人員，背後都有制度、有窗口、有紀錄、有備援。這就是智能資訊服務事業體對駐點管理的承諾。</p>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <p data-i18n="foot">智能矽材股份有限公司 · 智能資訊服務事業體　|　駐點人員管理方法　|　具體指標、回報頻率與報表格式依各專案與業主議定。</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  var DICT={
+    "brand.dept":{en:"Information Services",ja:"情報サービス事業体"},
+    "nav.site":{en:"Dept. site",ja:"部門サイト"},
+    "hero.kick":{en:"● On-site talent · fully visible management",ja:"● 常駐人材 · すべて可視化された管理"},
+    "hero.h1":{en:"How we manage every person we place with you",ja:"お客様のもとへ派遣する一人ひとりを、どう管理するか"},
+    "hero.p":{en:"Staffing doesn't end once someone arrives. From selection, onboarding and execution to review, care and replacement, we manage on-site personnel with a systematic, transparent and traceable method — so you have clear visibility at every step.",ja:"派遣は「人を送り届けて終わり」ではありません。選定・着任・実務から評価・ケア・交代まで、制度化され透明で追跡可能な方法で常駐人材を管理し、各段階を明確に把握いただけます。"},
+    "pr.eyebrow":{en:"Management Principles",ja:"管理の理念"},
+    "pr.h2":{en:"Four management principles",ja:"4つの管理原則"},
+    "pr.lead":{en:"This method rests on four principles, ensuring the people we place are not just found, but well-managed, long-retained and high-performing.",ja:"この方法は4つの原則に基づき、派遣する人材が「見つかる」だけでなく、しっかり管理され、長く定着し、成果を出すことを保証します。"},
+    "pr1.h":{en:"Industry-driven matching",ja:"産業起点のマッチング"},
+    "pr1.p":{en:"We understand your industry and technical context first, then match to the need — not just résumé keywords.",ja:"まず貴社の産業と技術の状況を理解し、履歴書のキーワードではなくニーズに合わせて人材を探します。"},
+    "pr2.h":{en:"Two-stage vetting",ja:"二重のチェック"},
+    "pr2.p":{en:"We interview and assess fit first, then submit for your review — two gates to ensure the right person.",ja:"まず当社が面談と適性評価を行い、その後お客様が複審。二段階で適任を確保します。"},
+    "pr3.h":{en:"Systematic transparency",ja:"制度化された透明性"},
+    "pr3.p":{en:"Attendance, tasks, reviews and issue handling are all recorded and reported — progress you can see.",ja:"勤怠・業務・評価・問題対応はすべて記録・報告され、進捗が見えます。"},
+    "pr4.h":{en:"Care & improvement",ja:"ケアと改善"},
+    "pr4.p":{en:"We regularly care for on-site staff and gather your feedback to keep improving service and performance.",ja:"常駐者を定期的にケアし、お客様のフィードバックを集め、サービスと成果を継続的に改善します。"},
+    "lc.eyebrow":{en:"Management Process",ja:"管理プロセス"},
+    "lc.h2":{en:"Full-lifecycle management of on-site personnel",ja:"常駐人材のライフサイクル全体管理"},
+    "lc.lead":{en:"From matching to exit, every on-site person follows the same process. What we do and what you see at each stage is clear at a glance.",ja:"マッチングから退場まで、すべての常駐者が同じプロセスをたどります。各段階で当社が何をし、お客様が何を見られるかが一目瞭然です。"},
+    "ph1.h":{en:"Clarify needs & match",ja:"ニーズ整理とマッチング"},
+    "ph1.l1":{en:"Map roles, tech stack and industry context",ja:"職務・技術スタック・産業状況を棚卸し"},
+    "ph1.l2":{en:"Search our talent pool + flexible sourcing",ja:"自社人材プール＋柔軟な調達で探索"},
+    "ph1.vis":{en:"<b>You see:</b> a shortlist with fit notes",ja:"<b>お客様が見るもの：</b>推薦人材リストと適合説明"},
+    "ph2.h":{en:"Two-stage interview & selection",ja:"二段階面談と選任"},
+    "ph2.l1":{en:"Our first interview and fit assessment",ja:"当社の一次面談と適性評価"},
+    "ph2.l2":{en:"Your follow-up interview, decided together",ja:"お客様の複面で、共同して人選を決定"},
+    "ph2.vis":{en:"<b>You see:</b> candidate CVs and interview scheduling",ja:"<b>お客様が見るもの：</b>候補者の履歴書と面談調整"},
+    "ph3.h":{en:"Onboarding & handover",ja:"着任と引継ぎ"},
+    "ph3.l1":{en:"Contract, NDA, security and equipment in place",ja:"契約・NDA・セキュリティ・機器を整備"},
+    "ph3.l2":{en:"Check-in, environment and work handover",ja:"着任・環境・業務の引継ぎ"},
+    "ph3.vis":{en:"<b>You see:</b> onboarding confirmation and compliance documents",ja:"<b>お客様が見るもの：</b>着任確認とコンプライアンス文書"},
+    "ph4.h":{en:"On-site execution & reporting",ja:"常駐の実務と報告"},
+    "ph4.l1":{en:"Attendance, hours and task tracking",ja:"勤怠・工数・業務の追跡"},
+    "ph4.l2":{en:"Tasks documented, knowledge retained",ja:"業務を文書化し、知識を保持"},
+    "ph4.l3":{en:"Regular progress reports and incident alerts",ja:"定期進捗報告と異常通報"},
+    "ph4.vis":{en:"<b>You see:</b> attendance and progress reports",ja:"<b>お客様が見るもの：</b>勤怠と進捗報告"},
+    "ph5.h":{en:"Periodic review",ja:"定期評価"},
+    "ph5.l1":{en:"Personnel performance appraisal",ja:"人員のパフォーマンス評価"},
+    "ph5.l2":{en:"Gather your feedback, regular review (QBR)",ja:"お客様のフィードバックを集約、定期レビュー（QBR）"},
+    "ph5.vis":{en:"<b>You see:</b> appraisal results and review meetings",ja:"<b>お客様が見るもの：</b>評価結果とレビュー会議"},
+    "ph6.h":{en:"Care & retention",ja:"ケアと定着"},
+    "ph6.l1":{en:"Day-to-day care and communication on-site",ja:"常駐者への日常的なケアとコミュニケーション"},
+    "ph6.l2":{en:"Career development and stable retention",ja:"キャリア形成と安定した定着"},
+    "ph6.vis":{en:"<b>You see:</b> staff stability and care records",ja:"<b>お客様が見るもの：</b>人員の安定度とケア記録"},
+    "ph7.h":{en:"Replacement & exit",ja:"交代と退場"},
+    "ph7.l1":{en:"Handle poor fit promptly, arrange a replacement",ja:"不適任は即時に対応し、交代人材を手配"},
+    "ph7.l2":{en:"Exit knowledge handover, reclaim access and data",ja:"退場時の知識引継ぎ、権限とデータの回収"},
+    "ph7.vis":{en:"<b>You see:</b> replacement plan and handover records",ja:"<b>お客様が見るもの：</b>交代案と引継ぎ記録"},
+    "cyc.h":{en:"Continuous cycle",ja:"継続的なサイクル"},
+    "cyc.p":{en:"Returning staff rejoin the talent pool for redeployment; process and reputation keep compounding.",ja:"復帰した人材は人材プールに戻って再配置。制度と評判が積み上がり続けます。"},
+    "lifenote":{en:"<b>Core promise:</b> a poor fit is not the problem — slow handling is. A standby talent pool ensures replacements never interrupt your project.",ja:"<b>中核の約束：</b>不適任は問題ではなく、「対応の遅さ」が問題です。予備人材プールにより、交代がプロジェクトを止めません。"},
+    "rl.eyebrow":{en:"Roles & Responsibilities",ja:"役割と責任"},
+    "rl.h2":{en:"Three parties, three roles",ja:"三者の役割と責任"},
+    "rl.lead":{en:"Management isn't ours alone. A clear three-way division keeps collaboration smooth and responsibilities distinct.",ja:"管理は当社だけのものではありません。明確な三者分担で、協働を円滑にし責任を明確にします。"},
+    "role1.tag":{en:"Client (host company)",ja:"お客様（受入企業）"},
+    "role1.h":{en:"Direction & acceptance",ja:"方向性と検収"},
+    "role1.l1":{en:"Set needs, technical context and expectations",ja:"ニーズ・技術状況・期待を提示"},
+    "role1.l2":{en:"Assign on-site work and accept results",ja:"現場業務の指示と成果の検収"},
+    "role1.l3":{en:"Give feedback and join regular reviews",ja:"フィードバックと定期レビューへの参加"},
+    "role2.tag":{en:"IST (managing party)",ja:"IST（派遣管理者）"},
+    "role2.h":{en:"Matching & end-to-end management",ja:"マッチングと全体管理"},
+    "role2.l1":{en:"Matching, selection and compliance",ja:"マッチング・選任・コンプライアンス"},
+    "role2.l2":{en:"Review, care, retention and replacement",ja:"評価・ケア・定着・交代"},
+    "role2.l3":{en:"Dedicated contact, reporting and escalation",ja:"専任窓口・報告・エスカレーション"},
+    "role3.tag":{en:"On-site staff",ja:"常駐人材"},
+    "role3.h":{en:"Expertise & delivery",ja:"専門性と提供"},
+    "role3.l1":{en:"Complete and deliver assigned work",ja:"指示に従い業務を遂行・納品"},
+    "role3.l2":{en:"Follow confidentiality, security and site rules",ja:"機密・セキュリティ・現場規範を遵守"},
+    "role3.l3":{en:"Report progress and raise issues",ja:"進捗報告と問題提起"},
+    "gv.eyebrow":{en:"Governance & Quality",ja:"ガバナンスと品質"},
+    "gv.h2":{en:"Managing service by metrics and cadence",ja:"指標とリズムでサービスを管理"},
+    "gv.lead":{en:"Quality isn't managed by gut feel but by metrics and a fixed cadence. This method is benchmarked to international staffing practice; specific targets are agreed with you per project and reviewed regularly.",ja:"品質は感覚ではなく、指標と定まったリズムで管理します。本方法は国際的な人材派遣実務に準拠し、具体的な数値目標は案件ごとにお客様と合意し、定期的に見直します。"},
+    "kpi1.h":{en:"Fill speed",ja:"補充スピード"},
+    "kpi1.p":{en:"Days from request to placement",ja:"依頼から着任までの日数"},
+    "kpi2.h":{en:"Attendance",ja:"勤怠の安定"},
+    "kpi2.p":{en:"Attendance and punctuality rates",ja:"出勤率・定時率"},
+    "kpi3.h":{en:"Retention",ja:"定着"},
+    "kpi3.p":{en:"On-site retention and average tenure",ja:"常駐定着率・平均在籍期間"},
+    "kpi4.h":{en:"Match quality",ja:"マッチング品質"},
+    "kpi4.p":{en:"Interview / trial pass rate",ja:"面接・試用通過率"},
+    "kpi5.h":{en:"Service level",ja:"サービス水準"},
+    "kpi5.p":{en:"SLA attainment and issue turnaround",ja:"SLA達成・問題対応時間"},
+    "kpi6.h":{en:"Client satisfaction",ja:"顧客満足"},
+    "kpi6.p":{en:"On-site review and satisfaction",ja:"常駐評価・満足度"},
+    "kpi7.h":{en:"Knowledge retention",ja:"ナレッジ保持"},
+    "kpi7.p":{en:"Document / playbook coverage so knowledge survives turnover",ja:"ドキュメント・Playbook網羅率で、交代時も知識を失わない"},
+    "kpi8.h":{en:"Compliance",ja:"コンプライアンス"},
+    "kpi8.p":{en:"Labor-law compliance, confidentiality and security audits",ja:"労働法遵守・機密・セキュリティ監査"},
+    "cad.h":{en:"Fixed management cadence",ja:"定まった管理リズム"},
+    "cad.r1k":{en:"Attendance / progress reports",ja:"勤怠・進捗報告"},
+    "cad.r1v":{en:"Regular (weekly / monthly)",ja:"定期（週次・月次）"},
+    "cad.r2k":{en:"Personnel review",ja:"人員評価"},
+    "cad.r2v":{en:"Scheduled reviews",ja:"定期評価"},
+    "cad.r3k":{en:"Service review (QBR)",ja:"サービスレビュー（QBR）"},
+    "cad.r3v":{en:"Quarterly",ja:"四半期ごと"},
+    "cad.r4k":{en:"Incident reporting",ja:"異常通報"},
+    "cad.r4v":{en:"Real-time",ja:"即時"},
+    "cad.r5k":{en:"Service reports",ja:"サービスレポート"},
+    "cad.r5v":{en:"Per contract",ja:"契約に基づく"},
+    "gv.src":{en:"This method is benchmarked to international staffing / contingent-workforce practice: full-lifecycle management, SLA and quarterly-review (QBR) governance, vendor scorecards and platform transparency, centralized governance of worker-classification (co-employment) risk, and a standby talent pool plus knowledge retention to cushion turnover (international benchmark: on-site annual attrition below 15% is considered healthy). Reference: Staffing Industry Analysts, AMS, Kelly OCG, PeopleScout and other industry practice.",ja:"本管理方法は国際的な人材派遣・有期人材管理の実務に準拠します：全ライフサイクル管理、SLAと四半期レビュー（QBR）によるガバナンス、ベンダースコアと透明性、雇用区分（共同雇用）リスクの集中管理、予備人材プールとナレッジ保持による交代の影響緩和（国際ベンチマーク：常駐の年間離職率15%未満が健全）。参考：Staffing Industry Analysts、AMS、Kelly OCG、PeopleScout 等の業界実務。"},
+    "cp.h":{en:"Compliance & Security",ja:"コンプライアンスとセキュリティ"},
+    "cp.l1":{en:"Handle dispatch / host relations and labor insurance per law",ja:"労働法令に基づき派遣・受入関係と社会保険を処理"},
+    "cp.l2":{en:"Sign NDAs and enforce data and access controls",ja:"NDAを締結し、データと権限の管理を徹底"},
+    "cp.l3":{en:"Follow client site security and occupational-safety requirements",ja:"お客様現場のセキュリティ・労働安全規範を遵守"},
+    "cp.l4":{en:"On exit, reclaim access, equipment and data — no residue",ja:"退場時に権限・機器・データを回収し、残留なしを確保"},
+    "ep.h":{en:"Communication & Escalation",ja:"コミュニケーションとエスカレーション"},
+    "esc0.lv":{en:"Desk",ja:"窓口"},
+    "esc0.b":{en:"Dedicated service contact",ja:"専任サービス窓口"},
+    "esc0.s":{en:"Daily communication, a single point of contact",ja:"日常対応と単一窓口"},
+    "esc1.b":{en:"First-line handling",ja:"一次対応"},
+    "esc1.s":{en:"The contact responds and coordinates in real time",ja:"窓口が即時に対応・調整"},
+    "esc2.b":{en:"Manager involvement",ja:"管理者の介入"},
+    "esc2.s":{en:"Managers handle personnel or service disputes",ja:"管理者が人員・サービスの問題を処理"},
+    "esc3.b":{en:"Review & adjust",ja:"レビューと調整"},
+    "esc3.s":{en:"Review and adjust staff or plan at the QBR",ja:"QBRで人員・計画を見直し調整"},
+    "cl.h":{en:"Hand over critical work with confidence",ja:"重要な業務を安心して任せられる"},
+    "cl.p":{en:"A clear management method means every person you rely on is backed by process, a point of contact, records and a standby plan. That is the Information Services division's promise for on-site management.",ja:"明確な管理方法とは、お客様が任せる一人ひとりの背後に、制度・窓口・記録・予備があるということです。これが智能情報サービス事業体の常駐管理の約束です。"},
+    "foot":{en:"Intelligence Silicon Technology · Information Services　|　On-site Personnel Management Method　|　Specific metrics, reporting frequency and report formats are agreed per project with the client.",ja:"智能矽材 · 智能情報サービス事業体　|　常駐人材管理方法　|　具体的な指標・報告頻度・レポート形式は案件ごとにお客様と合意します。"}
+  };
+  var nodes=[].slice.call(document.querySelectorAll('[data-i18n]'));
+  nodes.forEach(function(el){ el.setAttribute('data-zh', el.innerHTML); });
+  var LANGCODE={zh:"zh-Hant",en:"en",ja:"ja"};
+  function setLang(l){
+    if(l!=='zh'&&l!=='en'&&l!=='ja') l='zh';
+    root.setAttribute('data-lang',l);
+    root.setAttribute('lang',LANGCODE[l]);
+    nodes.forEach(function(el){
+      var k=el.getAttribute('data-i18n');
+      if(l==='zh'){ el.innerHTML=el.getAttribute('data-zh'); }
+      else if(DICT[k]&&DICT[k][l]!=null){ el.innerHTML=DICT[k][l]; }
+    });
+    document.querySelectorAll('[data-lang-btn]').forEach(function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-lang-btn')===l?'true':'false');
+    });
+    try{localStorage.setItem('ist-lang',l);}catch(e){}
+  }
+  document.querySelectorAll('[data-lang-btn]').forEach(function(b){
+    b.addEventListener('click',function(){ setLang(b.getAttribute('data-lang-btn')); });
+  });
+  var saved=null; try{saved=localStorage.getItem('ist-lang');}catch(e){}
+  setLang(saved||'zh');
+})();
+</script>
